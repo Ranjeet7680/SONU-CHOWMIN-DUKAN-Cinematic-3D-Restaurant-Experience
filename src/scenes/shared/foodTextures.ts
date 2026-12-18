@@ -8,7 +8,8 @@ export type FoodTextureKind =
   | "paratha"
   | "omelette"
   | "chicken"
-  | "manchurian";
+  | "manchurian"
+  | "wood";
 
 interface TextureBundle {
   map: THREE.CanvasTexture;
@@ -18,7 +19,7 @@ interface TextureBundle {
 
 const cache = new Map<FoodTextureKind, TextureBundle>();
 
-function makeCanvas(size = 256): [HTMLCanvasElement, CanvasRenderingContext2D] {
+function makeCanvas(size = 512): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
@@ -39,7 +40,7 @@ export function getFoodTextures(kind: FoodTextureKind): TextureBundle | null {
   const existing = cache.get(kind);
   if (existing) return existing;
 
-  const size = 256;
+  const size = 512;
   const rand = seeded(kind.length * 997 + kind.charCodeAt(0) * 31);
 
   const [colorC, colorCtx] = makeCanvas(size);
@@ -51,37 +52,45 @@ export function getFoodTextures(kind: FoodTextureKind): TextureBundle | null {
     colorCtx.fillRect(0, 0, size, size);
     bumpCtx.fillStyle = "#808080";
     bumpCtx.fillRect(0, 0, size, size);
-    roughCtx.fillStyle = "#3A3A3A"; // Glossy oil sheen
+    roughCtx.fillStyle = "#2E2E2E"; // Wet cooking oil sheen
     roughCtx.fillRect(0, 0, size, size);
 
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 950; i++) {
       const y = rand() * size;
-      const w = 18 + rand() * 80;
+      const w = 24 + rand() * 140;
       const x = rand() * size;
-      colorCtx.fillStyle = rand() > 0.72 ? "rgba(92,48,12,0.45)" : "rgba(255,215,115,0.28)";
-      colorCtx.fillRect(x, y, w, 2.2);
-      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(220,220,220,0.3)" : "rgba(40,40,40,0.35)";
-      bumpCtx.fillRect(x, y, w, 2);
-      roughCtx.fillStyle = rand() > 0.5 ? "rgba(25,25,25,0.45)" : "rgba(110,110,110,0.3)";
+      const isSear = rand() > 0.78;
+      colorCtx.fillStyle = isSear
+        ? "rgba(82,38,8,0.48)"
+        : "rgba(255,218,120,0.3)";
+      colorCtx.fillRect(x, y, w, 2.4);
+      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(225,225,225,0.28)" : "rgba(45,45,45,0.3)";
+      bumpCtx.fillRect(x, y, w, 2.2);
+      roughCtx.fillStyle = rand() > 0.4 ? "rgba(18,18,18,0.5)" : "rgba(110,110,110,0.28)";
       roughCtx.fillRect(x, y, w, 3);
     }
+    // Fine chili / pepper specks
+    for (let i = 0; i < 120; i++) {
+      colorCtx.fillStyle = rand() > 0.5 ? "rgba(175,28,12,0.75)" : "rgba(35,20,10,0.7)";
+      colorCtx.fillRect(rand() * size, rand() * size, 2.5, 2.5);
+    }
   } else if (kind === "ceramic") {
-    colorCtx.fillStyle = "#0B1320";
+    colorCtx.fillStyle = "#0B111B";
     colorCtx.fillRect(0, 0, size, size);
     bumpCtx.fillStyle = "#808080";
     bumpCtx.fillRect(0, 0, size, size);
     roughCtx.fillStyle = "#484848";
     roughCtx.fillRect(0, 0, size, size);
 
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 1800; i++) {
       const x = rand() * size;
       const y = rand() * size;
-      const r = 0.8 + rand() * 2.2;
-      colorCtx.fillStyle = rand() > 0.5 ? "rgba(28,42,64,0.35)" : "rgba(4,7,12,0.45)";
+      const r = 0.8 + rand() * 2.4;
+      colorCtx.fillStyle = rand() > 0.5 ? "rgba(26,38,56,0.35)" : "rgba(4,6,10,0.45)";
       colorCtx.beginPath();
       colorCtx.arc(x, y, r, 0, Math.PI * 2);
       colorCtx.fill();
-      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(170,170,170,0.25)" : "rgba(90,90,90,0.25)";
+      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(175,175,175,0.24)" : "rgba(85,85,85,0.24)";
       bumpCtx.fillRect(x, y, r, r);
     }
   } else if (kind === "paratha") {
@@ -89,25 +98,23 @@ export function getFoodTextures(kind: FoodTextureKind): TextureBundle | null {
     colorCtx.fillRect(0, 0, size, size);
     bumpCtx.fillStyle = "#808080";
     bumpCtx.fillRect(0, 0, size, size);
-    roughCtx.fillStyle = "#8C8C8C";
+    roughCtx.fillStyle = "#7D7D7D";
     roughCtx.fillRect(0, 0, size, size);
 
-    // Flaky layers
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 320; i++) {
       const y = rand() * size;
-      colorCtx.fillStyle = "rgba(245,205,125,0.22)";
-      colorCtx.fillRect(0, y, size, 1.5 + rand() * 2);
-      bumpCtx.fillStyle = "rgba(210,210,210,0.3)";
-      bumpCtx.fillRect(0, y, size, 2);
+      colorCtx.fillStyle = "rgba(248,210,130,0.24)";
+      colorCtx.fillRect(0, y, size, 1.5 + rand() * 2.5);
+      bumpCtx.fillStyle = "rgba(218,218,218,0.32)";
+      bumpCtx.fillRect(0, y, size, 2.2);
     }
-    // Blistered toasted brown spots
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 90; i++) {
       const x = rand() * size;
       const y = rand() * size;
-      const r = 5 + rand() * 16;
-      const grad = colorCtx.createRadialGradient(x, y, 1, x, y, r);
-      grad.addColorStop(0, "rgba(62,28,8,0.85)");
-      grad.addColorStop(0.6, "rgba(110,54,16,0.45)");
+      const r = 8 + rand() * 26;
+      const grad = colorCtx.createRadialGradient(x, y, 2, x, y, r);
+      grad.addColorStop(0, "rgba(58,24,6,0.88)");
+      grad.addColorStop(0.55, "rgba(112,52,14,0.48)");
       grad.addColorStop(1, "rgba(201,141,59,0)");
       colorCtx.fillStyle = grad;
       colorCtx.beginPath();
@@ -119,44 +126,66 @@ export function getFoodTextures(kind: FoodTextureKind): TextureBundle | null {
     colorCtx.fillRect(0, 0, size, size);
     bumpCtx.fillStyle = "#808080";
     bumpCtx.fillRect(0, 0, size, size);
-    roughCtx.fillStyle = "#626262";
+    roughCtx.fillStyle = "#5C5C5C";
     roughCtx.fillRect(0, 0, size, size);
 
-    for (let i = 0; i < 450; i++) {
+    for (let i = 0; i < 850; i++) {
       const x = rand() * size;
       const y = rand() * size;
-      const r = 1.5 + rand() * 4;
-      colorCtx.fillStyle = rand() > 0.8 ? "rgba(166,108,18,0.4)" : "rgba(255,232,140,0.35)";
+      const r = 1.5 + rand() * 5;
+      colorCtx.fillStyle = rand() > 0.82 ? "rgba(150,90,14,0.42)" : "rgba(255,235,145,0.36)";
       colorCtx.beginPath();
       colorCtx.arc(x, y, r, 0, Math.PI * 2);
       colorCtx.fill();
-      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(200,200,200,0.35)" : "rgba(70,70,70,0.35)";
+      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(210,210,210,0.35)" : "rgba(65,65,65,0.35)";
       bumpCtx.beginPath();
       bumpCtx.arc(x, y, r, 0, Math.PI * 2);
       bumpCtx.fill();
     }
-  } else {
-    // chicken / manchurian crispy glazed texture
-    colorCtx.fillStyle = kind === "chicken" ? "#8E2610" : "#5A240E";
+  } else if (kind === "wood") {
+    colorCtx.fillStyle = "#2A1810";
     colorCtx.fillRect(0, 0, size, size);
     bumpCtx.fillStyle = "#808080";
     bumpCtx.fillRect(0, 0, size, size);
-    roughCtx.fillStyle = "#242424"; // High-gloss chilli sauce coat
+    roughCtx.fillStyle = "#525252";
     roughCtx.fillRect(0, 0, size, size);
 
-    for (let i = 0; i < 320; i++) {
+    for (let i = 0; i < 240; i++) {
+      const x = rand() * size;
+      colorCtx.fillStyle = rand() > 0.5 ? "rgba(68,38,22,0.45)" : "rgba(18,9,5,0.5)";
+      colorCtx.fillRect(x, 0, 1.5 + rand() * 3, size);
+      bumpCtx.fillStyle = "rgba(120,120,120,0.3)";
+      bumpCtx.fillRect(x, 0, 2, size);
+    }
+  } else {
+    // chicken / manchurian crispy glazed texture
+    colorCtx.fillStyle = kind === "chicken" ? "#982810" : "#5A240E";
+    colorCtx.fillRect(0, 0, size, size);
+    bumpCtx.fillStyle = "#808080";
+    bumpCtx.fillRect(0, 0, size, size);
+    roughCtx.fillStyle = "#202020"; // High-gloss chilli glaze coat
+    roughCtx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 640; i++) {
       const x = rand() * size;
       const y = rand() * size;
-      const r = 3 + rand() * 11;
+      const r = 4 + rand() * 14;
       colorCtx.fillStyle =
-        rand() > 0.5 ? "rgba(186,30,12,0.55)" : "rgba(46,14,6,0.48)";
+        rand() > 0.45 ? "rgba(198,32,12,0.58)" : "rgba(44,12,5,0.52)";
       colorCtx.beginPath();
       colorCtx.arc(x, y, r, 0, Math.PI * 2);
       colorCtx.fill();
-      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(235,235,235,0.45)" : "rgba(40,40,40,0.45)";
+      bumpCtx.fillStyle = rand() > 0.5 ? "rgba(242,242,242,0.5)" : "rgba(32,32,32,0.5)";
       bumpCtx.beginPath();
       bumpCtx.arc(x, y, r, 0, Math.PI * 2);
       bumpCtx.fill();
+    }
+    // Roasted char & sesame flecks
+    for (let i = 0; i < 85; i++) {
+      colorCtx.fillStyle = rand() > 0.35 ? "rgba(28,8,4,0.8)" : "rgba(255,232,180,0.85)";
+      colorCtx.beginPath();
+      colorCtx.arc(rand() * size, rand() * size, 2.2, 0, Math.PI * 2);
+      colorCtx.fill();
     }
   }
 

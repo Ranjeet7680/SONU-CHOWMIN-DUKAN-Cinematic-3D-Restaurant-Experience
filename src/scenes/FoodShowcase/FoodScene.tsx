@@ -11,6 +11,7 @@ import { IngredientExplosion } from "@/scenes/FoodShowcase/IngredientExplosion";
 import { SteamParticles } from "@/scenes/shared/SteamParticles";
 import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 import { StudioEnvironment } from "@/scenes/shared/StudioEnvironment";
+import { getFoodTextures } from "@/scenes/shared/foodTextures";
 import { flameVertexShader, flameFragmentShader } from "@/shaders/flameShader";
 
 interface FoodSceneProps {
@@ -18,6 +19,22 @@ interface FoodSceneProps {
   transitionState: "idle" | "switching";
   particleScale: number;
   reducedMotion: boolean;
+}
+
+function createOrganicGeo(radius: number, seed: number, detail = 3, amp = 0.24): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(radius, detail);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const n1 = Math.sin(x * 9.5 + seed) * Math.cos(y * 8.2 - seed * 0.6);
+    const n2 = Math.sin(z * 14.3 + seed * 1.4) * 0.45;
+    const s = 1 + (n1 + n2) * amp;
+    pos.setXYZ(i, x * s, y * s * 0.85, z * s);
+  }
+  geo.computeVertexNormals();
+  return geo;
 }
 
 function DishAnimationRig({
@@ -33,6 +50,10 @@ function DishAnimationRig({
   const flameRef = useRef<THREE.ShaderMaterial>(null);
 
   const flameUniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
+  const ceramicTex = useMemo(() => getFoodTextures("ceramic"), []);
+  const chickenTex = useMemo(() => getFoodTextures("chicken"), []);
+  const manchurianTex = useMemo(() => getFoodTextures("manchurian"), []);
+  const omeletteTex = useMemo(() => getFoodTextures("omelette"), []);
 
   const bowlGeo = useMemo(() => {
     const pts = [
@@ -46,8 +67,19 @@ function DishAnimationRig({
       new THREE.Vector2(0.58, -0.2),
       new THREE.Vector2(0.001, -0.28),
     ];
-    return new THREE.LatheGeometry(pts, 44);
+    return new THREE.LatheGeometry(pts, 52);
   }, []);
+
+  const chilliGeos = useMemo(
+    () => Array.from({ length: 14 }, (_, i) => createOrganicGeo(0.125, i * 2.3 + 1, 3, 0.25)),
+    []
+  );
+  const manchurianGeos = useMemo(
+    () => Array.from({ length: 8 }, (_, i) => createOrganicGeo(0.155, i * 3.1 + 5, 3, 0.13)),
+    []
+  );
+  const eggCurdGeo = useMemo(() => createOrganicGeo(0.075, 9.1, 2, 0.28), []);
+  const chickenStripGeo = useMemo(() => createOrganicGeo(0.085, 11.4, 2, 0.26), []);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -60,7 +92,6 @@ function DishAnimationRig({
       }
     }
 
-    // Animated falling egg / chicken / garnish pieces
     if (fallingGroupRef.current && !reducedMotion) {
       fallingGroupRef.current.children.forEach((child, idx) => {
         const cycle = (t * 0.65 + idx * 0.18) % 1;
@@ -70,7 +101,6 @@ function DishAnimationRig({
       });
     }
 
-    // Suspended Chicken Chilli pieces & capsicum rotation
     if (chilliPiecesRef.current && !reducedMotion) {
       chilliPiecesRef.current.rotation.y += delta * 0.35;
       chilliPiecesRef.current.children.forEach((child, idx) => {
@@ -79,7 +109,6 @@ function DishAnimationRig({
       });
     }
 
-    // Individual Manchurian ball rotations
     if (manchurianBallsRef.current && !reducedMotion) {
       manchurianBallsRef.current.children.forEach((ball, idx) => {
         ball.rotation.y += delta * (0.6 + (idx % 3) * 0.25);
@@ -98,6 +127,7 @@ function DishAnimationRig({
         return (
           <group>
             <ChowminBowlModel
+              variant="veg"
               withChopsticks
               particleCount={Math.round(40 * particleScale)}
               reducedMotion={reducedMotion}
@@ -110,22 +140,24 @@ function DishAnimationRig({
         return (
           <group>
             <ChowminBowlModel
+              variant="egg"
               withChopsticks={false}
               particleCount={Math.round(36 * particleScale)}
               reducedMotion={reducedMotion}
             />
-            {/* Falling scrambled egg pieces */}
             <group ref={fallingGroupRef}>
-              {Array.from({ length: 12 }, (_, i) => {
-                const a = (i / 12) * Math.PI * 2;
+              {Array.from({ length: 10 }, (_, i) => {
+                const a = (i / 10) * Math.PI * 2;
                 const r = 0.14 + (i % 4) * 0.13;
                 return (
-                  <mesh key={i} position={[r * Math.cos(a), 0.55, r * Math.sin(a)]}>
-                    <dodecahedronGeometry args={[0.075, 0]} />
+                  <mesh key={i} geometry={eggCurdGeo} position={[r * Math.cos(a), 0.55, r * Math.sin(a)]}>
                     <meshPhysicalMaterial
                       color="#F7C73B"
-                      roughness={0.28}
-                      clearcoat={0.7}
+                      map={omeletteTex?.map}
+                      bumpMap={omeletteTex?.bumpMap}
+                      bumpScale={0.018}
+                      roughness={0.32}
+                      clearcoat={0.6}
                     />
                   </mesh>
                 );
@@ -138,32 +170,30 @@ function DishAnimationRig({
         return (
           <group>
             <ChowminBowlModel
+              variant="chicken"
               withChopsticks
               particleCount={Math.round(38 * particleScale)}
               reducedMotion={reducedMotion}
             />
-            {/* Grilled chicken pieces & slow-motion sauce droplets */}
             <group ref={fallingGroupRef}>
-              {Array.from({ length: 10 }, (_, i) => {
-                const a = (i / 10) * Math.PI * 2;
+              {Array.from({ length: 8 }, (_, i) => {
+                const a = (i / 8) * Math.PI * 2;
                 const r = 0.18 + (i % 3) * 0.15;
                 return (
-                  <mesh key={i} position={[r * Math.cos(a), 0.55, r * Math.sin(a)]}>
-                    <boxGeometry args={[0.13, 0.065, 0.08]} />
+                  <mesh key={i} geometry={chickenStripGeo} position={[r * Math.cos(a), 0.55, r * Math.sin(a)]}>
                     <meshPhysicalMaterial
                       color="#983F1D"
+                      map={chickenTex?.map}
+                      bumpMap={chickenTex?.bumpMap}
+                      bumpScale={0.02}
                       roughness={0.22}
-                      clearcoat={0.8}
+                      clearcoat={0.85}
                     />
                   </mesh>
                 );
               })}
             </group>
-            <IngredientExplosion
-              intensity={0.85}
-              includeChicken
-              reducedMotion={reducedMotion}
-            />
+            <IngredientExplosion intensity={0.85} includeChicken reducedMotion={reducedMotion} />
           </group>
         );
 
@@ -172,13 +202,14 @@ function DishAnimationRig({
         return (
           <group>
             <ChowminBowlModel
+              variant={modelKind === "bowl-special-non-veg" ? "special-non-veg" : "special-veg"}
               withChopsticks
-              explodeFactor={0.35}
+              explodeFactor={0.32}
               particleCount={Math.round(44 * particleScale)}
               reducedMotion={reducedMotion}
             />
             <IngredientExplosion
-              intensity={1.15}
+              intensity={1.1}
               includeChicken={modelKind === "bowl-special-non-veg"}
               includeEgg={modelKind === "bowl-special-non-veg"}
               reducedMotion={reducedMotion}
@@ -189,7 +220,13 @@ function DishAnimationRig({
       case "roll-veg":
         return (
           <group>
-            <EggRollAssembly assemblyProgress={0.82} reducedMotion={reducedMotion} />
+            <EggRollAssembly
+              assemblyProgress={0.84}
+              hasEgg={false}
+              hasChicken={false}
+              isLachha={false}
+              reducedMotion={reducedMotion}
+            />
             <SteamParticles count={Math.round(22 * particleScale)} originY={0.25} spread={0.4} />
           </group>
         );
@@ -197,7 +234,13 @@ function DishAnimationRig({
       case "roll-egg":
         return (
           <group>
-            <EggRollAssembly assemblyProgress={0.72} reducedMotion={reducedMotion} />
+            <EggRollAssembly
+              assemblyProgress={0.74}
+              hasEgg
+              hasChicken={false}
+              isLachha={false}
+              reducedMotion={reducedMotion}
+            />
             <IngredientExplosion intensity={0.65} includeEgg reducedMotion={reducedMotion} />
           </group>
         );
@@ -206,8 +249,13 @@ function DishAnimationRig({
       case "roll-lachha-60":
         return (
           <group>
-            {/* Separated slow-motion flaky layers */}
-            <EggRollAssembly assemblyProgress={0.48} reducedMotion={reducedMotion} />
+            <EggRollAssembly
+              assemblyProgress={0.52}
+              hasEgg
+              hasChicken={false}
+              isLachha
+              reducedMotion={reducedMotion}
+            />
             <SteamParticles count={Math.round(24 * particleScale)} originY={0.28} spread={0.45} />
           </group>
         );
@@ -215,13 +263,14 @@ function DishAnimationRig({
       case "roll-chicken-egg":
         return (
           <group>
-            <EggRollAssembly assemblyProgress={0.65} reducedMotion={reducedMotion} />
-            <IngredientExplosion
-              intensity={0.8}
-              includeChicken
-              includeEgg
+            <EggRollAssembly
+              assemblyProgress={0.68}
+              hasEgg
+              hasChicken
+              isLachha={false}
               reducedMotion={reducedMotion}
             />
+            <IngredientExplosion intensity={0.8} includeChicken includeEgg reducedMotion={reducedMotion} />
           </group>
         );
 
@@ -230,45 +279,59 @@ function DishAnimationRig({
           <group>
             <mesh geometry={bowlGeo} castShadow receiveShadow>
               <meshPhysicalMaterial
-                color="#091322"
-                roughness={0.26}
-                metalness={0.2}
+                color="#101722"
+                map={ceramicTex?.map}
+                bumpMap={ceramicTex?.bumpMap}
+                bumpScale={0.015}
+                roughness={0.28}
+                metalness={0.18}
                 clearcoat={0.6}
               />
             </mesh>
-            {/* Glossy red sauce base */}
+            <mesh position={[0, 0.29, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[1.015, 0.012, 12, 56]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
+            </mesh>
+
+            {/* Glossy red chilli-garlic glaze base */}
             <mesh position={[0, 0.04, 0]} scale={[1, 0.25, 1]}>
-              <sphereGeometry args={[0.74, 24, 16]} />
+              <sphereGeometry args={[0.74, 28, 18]} />
               <meshPhysicalMaterial
                 color="#7E0C08"
-                roughness={0.08}
+                roughness={0.06}
                 clearcoat={1}
-                clearcoatRoughness={0.05}
+                clearcoatRoughness={0.04}
               />
             </mesh>
-            {/* Suspended irregular fried chicken & capsicum */}
+
+            {/* Organic crispy fried chicken nuggets + curved capsicum & onion rings */}
             <group ref={chilliPiecesRef}>
-              {Array.from({ length: 14 }, (_, i) => {
-                const a = (i / 14) * Math.PI * 2;
+              {chilliGeos.map((geo, i) => {
+                const a = (i / chilliGeos.length) * Math.PI * 2;
                 const r = i < 4 ? 0.16 : 0.26 + (i % 4) * 0.12;
-                const y = 0.24 + (i % 4) * 0.16;
+                const y = 0.24 + (i % 4) * 0.15;
                 return (
                   <mesh
                     key={i}
+                    geometry={geo}
                     position={[r * Math.cos(a), y, r * Math.sin(a)]}
                     rotation={[i, a, i * 0.4]}
                     castShadow
                   >
-                    <dodecahedronGeometry args={[0.12, 0]} />
                     <meshPhysicalMaterial
-                      color="#9E1A0D"
+                      color="#A61D0E"
+                      map={chickenTex?.map}
+                      bumpMap={chickenTex?.bumpMap}
+                      bumpScale={0.024}
+                      roughnessMap={chickenTex?.roughnessMap}
                       roughness={0.14}
-                      clearcoat={0.95}
-                      clearcoatRoughness={0.08}
+                      clearcoat={1}
+                      clearcoatRoughness={0.06}
                     />
                   </mesh>
                 );
               })}
+
               {Array.from({ length: 10 }, (_, i) => {
                 const a = (i / 10) * Math.PI * 2 + 0.3;
                 const r = 0.3 + (i % 3) * 0.14;
@@ -278,18 +341,22 @@ function DishAnimationRig({
                     position={[r * Math.cos(a), 0.3 + (i % 3) * 0.14, r * Math.sin(a)]}
                     rotation={[0.4, a, 0.3]}
                   >
-                    <boxGeometry args={[0.13, 0.025, 0.13]} />
+                    {i % 2 === 0 ? (
+                      <torusGeometry args={[0.085, 0.014, 8, 18, Math.PI * 1.2]} />
+                    ) : (
+                      <torusGeometry args={[0.075, 0.012, 8, 18]} />
+                    )}
                     <meshPhysicalMaterial
                       color={i % 2 === 0 ? "#248C34" : "#E6B8C9"}
-                      roughness={0.22}
-                      clearcoat={0.8}
+                      roughness={0.2}
+                      clearcoat={0.85}
                     />
                   </mesh>
                 );
               })}
             </group>
-            {/* Subtle fiery ember glow beneath */}
-            <mesh position={[0, -0.45, 0]} rotation={[0, 0, 0]}>
+
+            <mesh position={[0, -0.45, 0]}>
               <planeGeometry args={[1.4, 0.65, 12, 12]} />
               <shaderMaterial
                 ref={flameRef}
@@ -311,22 +378,31 @@ function DishAnimationRig({
           <group>
             <mesh geometry={bowlGeo} castShadow receiveShadow>
               <meshPhysicalMaterial
-                color="#091322"
-                roughness={0.26}
-                metalness={0.2}
+                color="#101722"
+                map={ceramicTex?.map}
+                bumpMap={ceramicTex?.bumpMap}
+                bumpScale={0.015}
+                roughness={0.28}
+                metalness={0.18}
                 clearcoat={0.6}
               />
             </mesh>
+            <mesh position={[0, 0.29, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[1.015, 0.012, 12, 56]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
+            </mesh>
+
             <mesh position={[0, 0.06, 0]} scale={[1, 0.28, 1]}>
-              <sphereGeometry args={[0.74, 24, 16]} />
+              <sphereGeometry args={[0.74, 28, 18]} />
               <meshPhysicalMaterial
                 color="#3D1508"
-                roughness={0.08}
+                roughness={0.06}
                 clearcoat={1}
                 clearcoatRoughness={0.04}
               />
             </mesh>
-            {/* Individually rotating Manchurian balls */}
+
+            {/* Organic bumpy Manchurian balls coated in glossy soy-garlic glaze */}
             <group ref={manchurianBallsRef}>
               {[
                 [0, 0.34, 0],
@@ -338,18 +414,26 @@ function DishAnimationRig({
                 [0.18, 0.38, 0.24],
                 [-0.16, 0.36, -0.18],
               ].map((pos, idx) => (
-                <mesh key={idx} position={pos as [number, number, number]} castShadow>
-                  <icosahedronGeometry args={[0.155, 2]} />
+                <mesh
+                  key={idx}
+                  geometry={manchurianGeos[idx]}
+                  position={pos as [number, number, number]}
+                  castShadow
+                >
                   <meshPhysicalMaterial
-                    color="#5E290F"
-                    roughness={0.14}
-                    clearcoat={0.95}
-                    clearcoatRoughness={0.06}
+                    color="#63290E"
+                    map={manchurianTex?.map}
+                    bumpMap={manchurianTex?.bumpMap}
+                    bumpScale={0.025}
+                    roughnessMap={manchurianTex?.roughnessMap}
+                    roughness={0.12}
+                    clearcoat={1}
+                    clearcoatRoughness={0.05}
                   />
                 </mesh>
               ))}
             </group>
-            {/* Falling spring onion garnish */}
+
             <group ref={fallingGroupRef}>
               {Array.from({ length: 12 }, (_, i) => {
                 const a = (i / 12) * Math.PI * 2;
@@ -361,7 +445,7 @@ function DishAnimationRig({
                     rotation={[Math.PI / 2, 0, i]}
                   >
                     <torusGeometry args={[0.032, 0.011, 8, 16]} />
-                    <meshStandardMaterial color="#4DC23C" roughness={0.32} />
+                    <meshPhysicalMaterial color="#4DC23C" roughness={0.3} clearcoat={0.5} />
                   </mesh>
                 );
               })}
@@ -393,7 +477,7 @@ export function FoodScene(props: FoodSceneProps) {
         color="#FFD166"
         castShadow
       />
-      <pointLight position={[-3.2, 2, -2]} intensity={2.4} color="#FF8214" />
+      <pointLight position={[-3.2, 2, -2]} intensity={2.4} color="#D93824" />
 
       <DishAnimationRig {...props} />
 

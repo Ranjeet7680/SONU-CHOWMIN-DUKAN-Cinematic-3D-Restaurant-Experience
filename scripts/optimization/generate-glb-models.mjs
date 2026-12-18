@@ -359,21 +359,21 @@ function createChowminParts(opts, seed) {
     roughness: 0.32,
   });
 
-  // Noodle strands
+  // Noodle strands (finer, denser curly geometry)
   const noodles = new MeshBuilder();
-  const strandCount = 34;
+  const strandCount = 54;
   for (let i = 0; i < strandCount; i++) {
     const baseAngle = (i / strandCount) * Math.PI * 2;
     const baseR = 0.08 + rand() * 0.48;
     const pts = [];
-    for (let s = 0; s < 8; s++) {
-      const t = s / 7;
-      const a = baseAngle + t * (1.2 + rand() * 1.4);
-      const r = baseR * (0.6 + 0.45 * Math.sin(t * Math.PI));
-      const y = 0.06 + 0.24 * Math.sin(t * Math.PI) + (rand() - 0.5) * 0.05;
+    for (let s = 0; s < 10; s++) {
+      const t = s / 9;
+      const a = baseAngle + t * (1.4 + rand() * 1.6);
+      const r = baseR * (0.58 + 0.46 * Math.sin(t * Math.PI)) + Math.sin(t * 9 + i) * 0.03;
+      const y = 0.05 + 0.25 * Math.sin(t * Math.PI) + (rand() - 0.5) * 0.045;
       pts.push([r * Math.cos(a), y, r * Math.sin(a)]);
     }
-    noodles.addTube(pts, 0.017, 6);
+    noodles.addTube(pts, 0.013, 6);
   }
   parts.push({
     name: "Noodles",
@@ -424,9 +424,9 @@ function createChowminParts(opts, seed) {
     for (let i = 0; i < 11; i++) {
       const a = rand() * Math.PI * 2;
       const r = 0.08 + rand() * 0.40;
-      chicken.addBox([r * Math.cos(a), 0.24 + rand() * 0.12, r * Math.sin(a)], [0.11, 0.055, 0.07], rand() * 3, rand() * 0.5);
+      chicken.addSphere([r * Math.cos(a), 0.24 + rand() * 0.12, r * Math.sin(a)], 0.072, 7, 10, 0.78, 0.3, rand);
     }
-    parts.push({ name: "ChickenStrips", builder: chicken, color: [0.56, 0.24, 0.12, 1], roughness: 0.26 });
+    parts.push({ name: "ChickenStrips", builder: chicken, color: [0.56, 0.24, 0.12, 1], roughness: 0.24 });
   }
 
   return parts;
@@ -501,7 +501,7 @@ function createChickenChilliParts(seed) {
     const a = rand() * Math.PI * 2;
     const r = i < 4 ? rand() * 0.15 : 0.18 + rand() * 0.34;
     const y = i < 4 ? 0.22 + rand() * 0.08 : 0.06 + rand() * 0.14;
-    pieces.addSphere([r * Math.cos(a), y, r * Math.sin(a)], 0.11, 6, 8, 0.85, 0.32, rand);
+    pieces.addSphere([r * Math.cos(a), y, r * Math.sin(a)], 0.11, 8, 12, 0.85, 0.32, rand);
   }
   parts.push({ name: "FriedChicken", builder: pieces, color: [0.58, 0.12, 0.06, 1], roughness: 0.14 });
 
@@ -540,7 +540,7 @@ function createManchurianParts(seed) {
     [0.16, 0.20, 0.22], [-0.12, 0.22, -0.14],
   ];
   for (const c of centers) {
-    balls.addSphere(c, 0.125, 8, 12, 0.92, 0.1, rand);
+    balls.addSphere(c, 0.125, 10, 14, 0.92, 0.16, rand);
   }
   parts.push({ name: "ManchurianBalls", builder: balls, color: [0.34, 0.15, 0.06, 1], roughness: 0.18 });
 

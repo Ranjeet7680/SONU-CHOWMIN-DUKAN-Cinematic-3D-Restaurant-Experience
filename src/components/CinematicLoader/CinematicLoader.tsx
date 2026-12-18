@@ -1,15 +1,143 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import * as THREE from "three";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { LoadingMessages } from "@/components/CinematicLoader/LoadingMessages";
 import { WarningIntro } from "@/components/CinematicLoader/WarningIntro";
+import { SteamParticles } from "@/scenes/shared/SteamParticles";
+import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 
 interface CinematicLoaderProps {
   onComplete: () => void;
+}
+
+function LoaderMiniWokScene({ zoomOut }: { zoomOut: boolean }) {
+  const groupRef = useRef<THREE.Group>(null);
+  const chopsticksRef = useRef<THREE.Group>(null);
+
+  const wokGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.001, -0.34),
+      new THREE.Vector2(0.42, -0.34),
+      new THREE.Vector2(0.68, -0.05),
+      new THREE.Vector2(0.84, 0.2),
+      new THREE.Vector2(0.79, 0.22),
+      new THREE.Vector2(0.63, -0.04),
+      new THREE.Vector2(0.38, -0.26),
+      new THREE.Vector2(0.001, -0.27),
+    ];
+    return new THREE.LatheGeometry(pts, 44);
+  }, []);
+
+  const noodleStrands = useMemo(() => {
+    return Array.from({ length: 22 }, (_, i) => {
+      const a = (i / 22) * Math.PI * 2;
+      const r = 0.14 + (i % 5) * 0.1;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(r * Math.cos(a), 0.02, r * Math.sin(a)),
+        new THREE.Vector3(
+          r * 0.72 * Math.cos(a + 0.8),
+          0.26 + (i % 3) * 0.06,
+          r * 0.72 * Math.sin(a + 0.8)
+        ),
+        new THREE.Vector3(
+          r * 0.9 * Math.cos(a + 1.6),
+          0.06,
+          r * 0.9 * Math.sin(a + 1.6)
+        ),
+      ]);
+      return new THREE.TubeGeometry(curve, 18, 0.014, 6, false);
+    });
+  }, []);
+
+  const liftedStrands = useMemo(() => {
+    return Array.from({ length: 6 }, (_, i) => {
+      const sx = (i - 2.5) * 0.025;
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(sx * 1.4, 0.18, (i % 2) * 0.03),
+        new THREE.Vector3(sx, 0.56, 0.02),
+        new THREE.Vector3(sx * 0.4, 0.88, 0),
+        new THREE.Vector3(sx * 0.9, 0.68, -0.03),
+      ]);
+      return new THREE.TubeGeometry(curve, 20, 0.013, 6, false);
+    });
+  }, []);
+
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime;
+    if (groupRef.current) {
+      groupRef.current.rotation.y += delta * 0.45;
+      groupRef.current.position.y = -0.08 + Math.sin(t * 1.5) * 0.035;
+      if (zoomOut) {
+        groupRef.current.position.z = THREE.MathUtils.lerp(
+          groupRef.current.position.z,
+          2.1,
+          Math.min(1, delta * 5)
+        );
+        groupRef.current.scale.setScalar(
+          THREE.MathUtils.lerp(groupRef.current.scale.x, 1.65, Math.min(1, delta * 4.5))
+        );
+      }
+    }
+    if (chopsticksRef.current) {
+      chopsticksRef.current.position.y = Math.sin(t * 1.8) * 0.04;
+    }
+  });
+
+  return (
+    <group ref={groupRef}>
+      {/* Matte black ceramic wok bowl with royal gold rim */}
+      <mesh geometry={wokGeo}>
+        <meshPhysicalMaterial
+          color="#0D131D"
+          roughness={0.28}
+          metalness={0.25}
+          clearcoat={0.6}
+        />
+      </mesh>
+      <mesh position={[0, 0.21, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.815, 0.012, 12, 48]} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.95} roughness={0.18} />
+      </mesh>
+
+      {/* Golden noodles inside bowl */}
+      {noodleStrands.map((geo, idx) => (
+        <mesh key={idx} geometry={geo}>
+          <meshPhysicalMaterial
+            color={idx % 2 === 0 ? "#E4B24A" : "#C98D32"}
+            roughness={0.22}
+            clearcoat={0.85}
+          />
+        </mesh>
+      ))}
+
+      {/* Lifted noodles & wooden-gold chopsticks */}
+      <group ref={chopsticksRef}>
+        {liftedStrands.map((geo, idx) => (
+          <mesh key={`l-${idx}`} geometry={geo}>
+            <meshPhysicalMaterial color="#ECC05A" roughness={0.2} clearcoat={0.9} />
+          </mesh>
+        ))}
+        <group position={[0.35, 1.04, 0.06]} rotation={[0.15, 0.2, -0.58]}>
+          <mesh position={[0, 0, 0.035]}>
+            <cylinderGeometry args={[0.011, 0.022, 1.35, 12]} />
+            <meshStandardMaterial color="#1D140E" roughness={0.35} />
+          </mesh>
+          <mesh position={[0.03, 0.03, -0.035]} rotation={[0.05, 0, 0.05]}>
+            <cylinderGeometry args={[0.011, 0.022, 1.35, 12]} />
+            <meshStandardMaterial color="#D4AF37" metalness={0.88} roughness={0.2} />
+          </mesh>
+        </group>
+      </group>
+
+      <SteamParticles count={30} originY={0.22} spread={0.42} size={50} />
+      <GoldenParticles count={28} radius={1.6} speed={0.3} />
+    </group>
+  );
 }
 
 export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
@@ -17,6 +145,7 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
   const [phase, setPhase] = useState<"loading" | "warning" | "done">("loading");
   const [progress, setProgress] = useState(0);
   const [hinglish, setHinglish] = useState(false);
+  const [zoomOut, setZoomOut] = useState(false);
   const targetRef = useRef(0);
 
   useEffect(() => {
@@ -59,16 +188,17 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
     const start = performance.now();
     const tick = (now: number) => {
       const elapsed = now - start;
-      const baseline = Math.min(92, (elapsed / 900) * 92);
+      const baseline = Math.min(92, (elapsed / 950) * 92);
       const goal = targetRef.current >= 100 ? 100 : Math.max(baseline, targetRef.current);
 
       setProgress((prev) => {
         const next = prev + Math.max(1, (goal - prev) * 0.22);
         const clamped = goal >= 100 && next > 98.5 ? 100 : Math.min(100, Math.round(next));
         if (clamped >= 100) {
+          setZoomOut(true);
           window.setTimeout(() => {
             setPhase((curr) => (curr === "loading" ? "warning" : curr));
-          }, 320);
+          }, 420);
           return 100;
         }
         return clamped;
@@ -94,7 +224,7 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
 
   if (phase === "done") return null;
 
-  const radius = 84;
+  const radius = 108;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (progress / 100) * circumference;
 
@@ -107,33 +237,60 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
           aria-live="polite"
           aria-label="Loading Sonu Chowmin Dukan"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.4, ease: "easeInOut" } }}
+          exit={{ opacity: 0, transition: { duration: 0.45, ease: "easeInOut" } }}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#080B10] px-6"
         >
           {/* Ambient radial glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-[#D4AF37]/10 blur-[120px]"
+            className="pointer-events-none absolute h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.16)_0%,rgba(217,56,36,0.06)_45%,transparent_75%)] blur-3xl"
           />
 
-          {/* Circular Golden Progress Ring + Golden Logo + Animated Chopsticks & Noodle Strands */}
-          <div className="relative flex h-52 w-52 items-center justify-center">
+          {/* Top Brand Crest Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="mb-4 flex items-center gap-3"
+          >
+            <div className="relative h-9 w-9 overflow-hidden rounded-full border border-[#D4AF37]/60">
+              <Image
+                src="/logo/sonu-emblem.jpg"
+                alt="Sonu Chowmin Dukan Logo"
+                fill
+                priority
+                className="object-cover"
+                sizes="36px"
+              />
+            </div>
+            <div className="text-left">
+              <p className="font-display text-sm font-bold tracking-[0.24em] text-[#FFF5E1]">
+                SONU CHOWMIN DUKAN
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[#D4AF37]">
+                Desi Taste. Legendary Flavour.
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Circular Golden Progress Ring wrapping Live 3D Wok & Chopsticks */}
+          <div className="relative flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
             <svg
               aria-hidden="true"
-              className="absolute inset-0 h-full w-full -rotate-90"
-              viewBox="0 0 200 200"
+              className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+              viewBox="0 0 240 240"
             >
               <circle
-                cx="100"
-                cy="100"
+                cx="120"
+                cy="120"
                 r={radius}
                 fill="none"
-                stroke="rgba(212, 175, 55, 0.16)"
-                strokeWidth="2.5"
+                stroke="rgba(212, 175, 55, 0.14)"
+                strokeWidth="2"
               />
               <circle
-                cx="100"
-                cy="100"
+                cx="120"
+                cy="120"
                 r={radius}
                 fill="none"
                 stroke="#D4AF37"
@@ -145,53 +302,34 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
               />
             </svg>
 
-            {/* Golden Restaurant Logo inside Circular Ring */}
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-              className="relative h-32 w-32 overflow-hidden rounded-full border border-[#D4AF37]/50 bg-[#0B121D] shadow-[0_0_40px_rgba(212,175,55,0.22)]"
-            >
-              <Image
-                src="/logo/sonu-emblem.jpg"
-                alt="Sonu Chowmin Dukan golden crest"
-                fill
-                priority
-                className="object-cover"
-                sizes="128px"
-              />
-              {/* Animated metallic sweep */}
-              <motion.div
-                aria-hidden="true"
-                initial={{ x: "-130%" }}
-                animate={{ x: "140%" }}
-                transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 0.7 }}
-                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#FFD166]/35 to-transparent"
-              />
-            </motion.div>
-
-            {/* Animated Chopsticks & Noodle Strands SVG Accent */}
-            <motion.svg
-              aria-hidden="true"
-              viewBox="0 0 120 60"
-              className="pointer-events-none absolute -top-4 h-12 w-24 text-[#FFD166]"
-              animate={{ y: [0, -5, 0] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <line x1="25" y1="8" x2="96" y2="28" stroke="#D4AF37" strokeWidth="2.5" strokeLinecap="round" />
-              <line x1="30" y1="4" x2="98" y2="20" stroke="#FFD166" strokeWidth="2.2" strokeLinecap="round" />
-              <path
-                d="M50 18 Q44 36 52 54 M58 20 Q65 36 58 54 M66 22 Q60 38 68 54"
-                fill="none"
-                stroke="#FFD166"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </motion.svg>
+            {perf.webglSupported ? (
+              <div className="h-56 w-56 overflow-hidden rounded-full sm:h-64 sm:w-64">
+                <Canvas
+                  dpr={perf.dpr}
+                  camera={{ position: [0, 0.95, 2.55], fov: 38 }}
+                  gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+                >
+                  <ambientLight intensity={0.65} />
+                  <spotLight position={[2.5, 4, 2.5]} intensity={4} color="#FFD166" />
+                  <pointLight position={[-2.5, 1, -2]} intensity={2.2} color="#D93824" />
+                  <LoaderMiniWokScene zoomOut={zoomOut} />
+                </Canvas>
+              </div>
+            ) : (
+              <div className="relative h-44 w-44 overflow-hidden rounded-full border border-[#D4AF37]/50">
+                <Image
+                  src="/images/veg-chowmin.jpg"
+                  alt="Veg Chowmin"
+                  fill
+                  className="object-cover"
+                  sizes="176px"
+                />
+              </div>
+            )}
           </div>
 
-          {/* Percentage Readout */}
-          <div className="mt-4 flex items-start justify-center select-none">
+          {/* Crisp Percentage Readout */}
+          <div className="mt-2 flex items-start justify-center tabular-nums select-none">
             <span className="font-display text-6xl leading-none font-light tracking-tight text-[#FFF5E1] sm:text-7xl">
               {progress}
             </span>
@@ -199,12 +337,12 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
           </div>
 
           {/* Dynamic Loading Messages */}
-          <div className="mt-4">
+          <div className="mt-3">
             <LoadingMessages progress={progress} hinglish={hinglish} />
           </div>
 
-          {/* Hinglish Toggle & Skip */}
-          <div className="mt-7 flex items-center gap-3">
+          {/* Controls */}
+          <div className="mt-6 flex items-center gap-3">
             <button
               type="button"
               onClick={() => setHinglish((v) => !v)}

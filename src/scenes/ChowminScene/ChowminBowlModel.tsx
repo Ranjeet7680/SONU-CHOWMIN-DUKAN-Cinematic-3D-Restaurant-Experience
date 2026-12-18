@@ -7,6 +7,7 @@ import { SteamParticles } from "@/scenes/shared/SteamParticles";
 import { getFoodTextures } from "@/scenes/shared/foodTextures";
 
 interface ChowminBowlModelProps {
+  variant?: "veg" | "egg" | "chicken" | "special-veg" | "special-non-veg";
   withChopsticks?: boolean;
   particleCount?: number;
   autoRotateSpeed?: number;
@@ -28,7 +29,25 @@ function createBowlProfile(): THREE.Vector2[] {
   ];
 }
 
+function makeDisplacedBlobGeo(radius: number, seed: number, detail = 2, amp = 0.22): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(radius, detail);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const n =
+      Math.sin(x * 11.3 + seed) * Math.cos(y * 9.7 - seed * 0.7) * 0.5 +
+      Math.sin(z * 14.1 + seed * 1.3) * 0.5;
+    const scale = 1 + n * amp;
+    pos.setXYZ(i, x * scale, y * scale * 0.78, z * scale);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 export function ChowminBowlModel({
+  variant = "veg",
   withChopsticks = true,
   particleCount = 46,
   autoRotateSpeed = 0.22,
@@ -38,76 +57,127 @@ export function ChowminBowlModel({
   const groupRef = useRef<THREE.Group>(null);
   const liftedGroupRef = useRef<THREE.Group>(null);
 
-  const bowlGeo = useMemo(() => new THREE.LatheGeometry(createBowlProfile(), 48), []);
+  const bowlGeo = useMemo(() => new THREE.LatheGeometry(createBowlProfile(), 56), []);
   const noodleTex = useMemo(() => getFoodTextures("noodle"), []);
   const ceramicTex = useMemo(() => getFoodTextures("ceramic"), []);
+  const woodTex = useMemo(() => getFoodTextures("wood"), []);
+  const chickenTex = useMemo(() => getFoodTextures("chicken"), []);
+  const omeletteTex = useMemo(() => getFoodTextures("omelette"), []);
 
-  // Base tangled noodles inside the bowl
+  const hasEgg = variant === "egg" || variant === "special-non-veg";
+  const hasChicken = variant === "chicken" || variant === "special-non-veg";
+
+  // High-density curly noodle strands with natural wave irregularity
   const noodleCurves = useMemo(() => {
     const curves: THREE.TubeGeometry[] = [];
-    const total = 38;
+    const total = 64;
     for (let i = 0; i < total; i++) {
       const baseAngle = (i / total) * Math.PI * 2;
-      const rBase = 0.14 + ((i * 19) % 10) * 0.062;
+      const rBase = 0.1 + ((i * 19) % 12) * 0.058;
       const pts: THREE.Vector3[] = [];
-      for (let s = 0; s < 8; s++) {
-        const t = s / 7;
-        const ang = baseAngle + t * (1.3 + ((i % 5) * 0.35));
-        const r = rBase * (0.58 + 0.45 * Math.sin(t * Math.PI));
-        const y = 0.02 + 0.26 * Math.sin(t * Math.PI) + (((i + s) % 3) - 1) * 0.035;
+      for (let s = 0; s < 10; s++) {
+        const t = s / 9;
+        const ang = baseAngle + t * (1.5 + ((i % 5) * 0.42));
+        const r = rBase * (0.55 + 0.48 * Math.sin(t * Math.PI)) + Math.sin(t * 10 + i) * 0.04;
+        const y = 0.01 + 0.28 * Math.sin(t * Math.PI) + Math.cos(t * 8 + i) * 0.032;
         pts.push(new THREE.Vector3(r * Math.cos(ang), y, r * Math.sin(ang)));
       }
       const curve = new THREE.CatmullRomCurve3(pts);
-      curves.push(new THREE.TubeGeometry(curve, 22, 0.021, 7, false));
+      curves.push(new THREE.TubeGeometry(curve, 24, 0.0135, 7, false));
     }
     return curves;
   }, []);
 
-  // Lifted strands held by chopsticks with natural gravity sag
+  // Curved organic carrot & capsicum strips instead of sharp boxes
+  const curvedVeggies = useMemo(() => {
+    const carrots: THREE.TubeGeometry[] = [];
+    const capsicums: THREE.TubeGeometry[] = [];
+    const springOnions: Array<{ pos: [number, number, number] }> = [];
+
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2 + 0.25;
+      const r = 0.18 + ((i * 7) % 10) * 0.05;
+      const y = 0.24 + (i % 4) * 0.03;
+      const cx = r * Math.cos(a);
+      const cz = r * Math.sin(a);
+      const dx = Math.cos(a + 1.2) * 0.11;
+      const dz = Math.sin(a + 1.2) * 0.11;
+
+      const cCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(cx - dx, y - 0.015, cz - dz),
+        new THREE.Vector3(cx, y + 0.025, cz),
+        new THREE.Vector3(cx + dx, y - 0.01, cz + dz),
+      ]);
+      carrots.push(new THREE.TubeGeometry(cCurve, 8, 0.012, 6, false));
+
+      const pAngle = a + 0.65;
+      const px = r * Math.cos(pAngle);
+      const pz = r * Math.sin(pAngle);
+      const pdx = Math.cos(pAngle + 1.4) * 0.12;
+      const pdz = Math.sin(pAngle + 1.4) * 0.12;
+      const pCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(px - pdx, y - 0.01, pz - pdz),
+        new THREE.Vector3(px, y + 0.03, pz),
+        new THREE.Vector3(px + pdx, y, pz + pdz),
+      ]);
+      capsicums.push(new THREE.TubeGeometry(pCurve, 8, 0.016, 6, false));
+
+      springOnions.push({
+        pos: [r * 0.85 * Math.cos(a + 1.7), 0.31 + (i % 3) * 0.035, r * 0.85 * Math.sin(a + 1.7)],
+      });
+    }
+    return { carrots, capsicums, springOnions };
+  }, []);
+
+  // Lifted strands held by chopsticks with realistic gravity drape
   const liftedNoodles = useMemo(() => {
     const list: THREE.TubeGeometry[] = [];
-    for (let i = 0; i < 9; i++) {
-      const spreadX = (i - 4) * 0.032;
-      const spreadZ = ((i % 3) - 1) * 0.038;
+    for (let i = 0; i < 11; i++) {
+      const spreadX = (i - 5) * 0.024;
+      const spreadZ = ((i % 3) - 1) * 0.032;
       const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(spreadX * 1.8, 0.24, spreadZ * 1.8),
-        new THREE.Vector3(spreadX * 1.3 + 0.05, 0.62, spreadZ * 1.2 + 0.03),
-        new THREE.Vector3(spreadX * 0.8 - 0.03, 0.96, spreadZ * 0.7 - 0.02),
-        new THREE.Vector3(spreadX * 0.35, 1.26, spreadZ * 0.35),
-        new THREE.Vector3(spreadX * 0.7 + 0.04, 1.05, spreadZ * 0.8 + 0.05),
+        new THREE.Vector3(spreadX * 1.9, 0.22, spreadZ * 1.9),
+        new THREE.Vector3(spreadX * 1.3 + 0.04, 0.62, spreadZ * 1.2 + 0.02),
+        new THREE.Vector3(spreadX * 0.7 - 0.03, 0.98, spreadZ * 0.7 - 0.02),
+        new THREE.Vector3(spreadX * 0.32, 1.26, spreadZ * 0.32),
+        new THREE.Vector3(spreadX * 0.8 + 0.04, 1.02, spreadZ * 0.8 + 0.04),
       ]);
-      list.push(new THREE.TubeGeometry(curve, 26, 0.019, 7, false));
+      list.push(new THREE.TubeGeometry(curve, 28, 0.013, 7, false));
     }
     return list;
   }, []);
 
-  const veggies = useMemo(() => {
-    const carrots: Array<{ pos: [number, number, number]; rot: [number, number, number] }> = [];
-    const capsicum: Array<{ pos: [number, number, number]; rot: [number, number, number] }> = [];
-    const cabbage: Array<{ pos: [number, number, number]; rot: [number, number, number] }> = [];
-    const springOnions: Array<{ pos: [number, number, number] }> = [];
+  const chickenPieces = useMemo(
+    () =>
+      hasChicken
+        ? Array.from({ length: 8 }, (_, i) => {
+            const a = (i / 8) * Math.PI * 2 + 0.4;
+            const r = 0.22 + (i % 3) * 0.16;
+            return {
+              geo: makeDisplacedBlobGeo(0.095, i * 3.1, 2, 0.26),
+              pos: [r * Math.cos(a), 0.3 + (i % 3) * 0.035, r * Math.sin(a)] as [number, number, number],
+              rot: [i * 0.5, a, i * 0.3] as [number, number, number],
+            };
+          })
+        : [],
+    [hasChicken]
+  );
 
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2 + 0.2;
-      const r = 0.16 + ((i * 7) % 10) * 0.054;
-      carrots.push({
-        pos: [r * Math.cos(a), 0.24 + (i % 4) * 0.035, r * Math.sin(a)],
-        rot: [0.3 * (i % 3), a, 0.4],
-      });
-      capsicum.push({
-        pos: [r * Math.cos(a + 0.5), 0.22 + ((i + 1) % 4) * 0.035, r * Math.sin(a + 0.5)],
-        rot: [0.5, a + 1.1, 0.2],
-      });
-      cabbage.push({
-        pos: [r * Math.cos(a + 1.0), 0.2 + ((i + 2) % 4) * 0.03, r * Math.sin(a + 1.0)],
-        rot: [0.2, a + 2.0, 0.6],
-      });
-      springOnions.push({
-        pos: [r * 0.85 * Math.cos(a + 1.7), 0.30 + (i % 3) * 0.04, r * 0.85 * Math.sin(a + 1.7)],
-      });
-    }
-    return { carrots, capsicum, cabbage, springOnions };
-  }, []);
+  const eggPieces = useMemo(
+    () =>
+      hasEgg
+        ? Array.from({ length: 10 }, (_, i) => {
+            const a = (i / 10) * Math.PI * 2 + 0.9;
+            const r = 0.18 + (i % 4) * 0.12;
+            return {
+              geo: makeDisplacedBlobGeo(0.068, i * 4.7, 2, 0.3),
+              pos: [r * Math.cos(a), 0.29 + (i % 3) * 0.03, r * Math.sin(a)] as [number, number, number],
+              rot: [i * 0.4, a, i * 0.6] as [number, number, number],
+            };
+          })
+        : [],
+    [hasEgg]
+  );
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
@@ -122,10 +192,10 @@ export function ChowminBowlModel({
 
   return (
     <group ref={groupRef}>
-      {/* Matte dark charcoal & gold rim ceramic bowl */}
+      {/* Matte dark charcoal & royal gold rim ceramic bowl */}
       <mesh geometry={bowlGeo} castShadow receiveShadow>
         <meshPhysicalMaterial
-          color="#101826"
+          color="#101722"
           map={ceramicTex?.map}
           bumpMap={ceramicTex?.bumpMap}
           bumpScale={0.015}
@@ -136,107 +206,147 @@ export function ChowminBowlModel({
           clearcoatRoughness={0.22}
         />
       </mesh>
-      {/* Subtle gold rim accent */}
       <mesh position={[0, 0.29, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.035, 0.012, 12, 64]} />
-        <meshStandardMaterial color="#D4AF37" metalness={0.92} roughness={0.18} />
+        <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.16} />
       </mesh>
 
-      {/* Noodle bed */}
+      {/* Deep textured noodle base mound */}
       <mesh position={[0, 0.05, 0]} scale={[1, 0.42, 1]} receiveShadow>
-        <sphereGeometry args={[0.78, 28, 20]} />
+        <sphereGeometry args={[0.78, 32, 24]} />
         <meshPhysicalMaterial
-          color="#B58234"
-          roughness={0.34}
-          clearcoat={0.45}
-          clearcoatRoughness={0.25}
+          color="#9E6C24"
+          map={noodleTex?.map}
+          bumpMap={noodleTex?.bumpMap}
+          bumpScale={0.02}
+          roughness={0.32}
+          clearcoat={0.5}
         />
       </mesh>
 
-      {/* Individual stir-fried noodles */}
+      {/* Individual curly stir-fried noodles */}
       <group position={[0, explodeFactor * 0.22, 0]}>
         {noodleCurves.map((geo, idx) => (
           <mesh key={idx} geometry={geo} castShadow>
             <meshPhysicalMaterial
-              color={idx % 3 === 0 ? "#E3AE48" : "#C98D32"}
+              color={idx % 3 === 0 ? "#E3AE48" : idx % 3 === 1 ? "#CC8E32" : "#B57824"}
               map={noodleTex?.map}
               bumpMap={noodleTex?.bumpMap}
-              bumpScale={0.012}
+              bumpScale={0.014}
               roughnessMap={noodleTex?.roughnessMap}
+              roughness={0.22}
+              clearcoat={0.88}
+              clearcoatRoughness={0.12}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Organic curved carrots, capsicum & spring onions */}
+      <group position={[0, explodeFactor * 0.48, 0]}>
+        {curvedVeggies.carrots.map((geo, i) => (
+          <mesh key={`c-${i}`} geometry={geo} castShadow>
+            <meshPhysicalMaterial color="#EB5214" roughness={0.26} clearcoat={0.65} />
+          </mesh>
+        ))}
+        {curvedVeggies.capsicums.map((geo, i) => (
+          <mesh key={`p-${i}`} geometry={geo} castShadow>
+            <meshPhysicalMaterial color="#238434" roughness={0.22} clearcoat={0.75} />
+          </mesh>
+        ))}
+        {curvedVeggies.springOnions.map((v, i) => (
+          <mesh key={`so-${i}`} position={v.pos} rotation={[Math.PI / 2, 0, i]}>
+            <torusGeometry args={[0.026, 0.008, 8, 16]} />
+            <meshPhysicalMaterial color="#58B847" roughness={0.3} clearcoat={0.45} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Organic charred chicken strips */}
+      <group position={[0, explodeFactor * 0.56, 0]}>
+        {chickenPieces.map((c, i) => (
+          <mesh key={`chk-${i}`} geometry={c.geo} position={c.pos} rotation={c.rot} castShadow>
+            <meshPhysicalMaterial
+              color="#9B3918"
+              map={chickenTex?.map}
+              bumpMap={chickenTex?.bumpMap}
+              bumpScale={0.022}
+              roughnessMap={chickenTex?.roughnessMap}
               roughness={0.24}
-              clearcoat={0.8}
+              clearcoat={0.82}
               clearcoatRoughness={0.14}
             />
           </mesh>
         ))}
       </group>
 
-      {/* Shredded carrots, capsicum, cabbage, spring onions */}
-      <group position={[0, explodeFactor * 0.48, 0]}>
-        {veggies.carrots.map((v, i) => (
-          <mesh key={`c-${i}`} position={v.pos} rotation={v.rot} castShadow>
-            <boxGeometry args={[0.032, 0.024, 0.22]} />
-            <meshPhysicalMaterial color="#F25C19" roughness={0.28} clearcoat={0.5} />
-          </mesh>
-        ))}
-        {veggies.capsicum.map((v, i) => (
-          <mesh key={`p-${i}`} position={v.pos} rotation={v.rot} castShadow>
-            <boxGeometry args={[0.042, 0.024, 0.19]} />
-            <meshPhysicalMaterial color="#278E38" roughness={0.26} clearcoat={0.65} />
-          </mesh>
-        ))}
-        {veggies.cabbage.map((v, i) => (
-          <mesh key={`cb-${i}`} position={v.pos} rotation={v.rot}>
-            <boxGeometry args={[0.06, 0.015, 0.15]} />
-            <meshPhysicalMaterial color="#BFD49A" roughness={0.38} clearcoat={0.3} />
-          </mesh>
-        ))}
-        {veggies.springOnions.map((v, i) => (
-          <mesh key={`so-${i}`} position={v.pos} rotation={[Math.PI / 2, 0, i]}>
-            <torusGeometry args={[0.026, 0.009, 8, 16]} />
-            <meshStandardMaterial color="#58B847" roughness={0.35} />
+      {/* Organic scrambled egg curds */}
+      <group position={[0, explodeFactor * 0.5, 0]}>
+        {eggPieces.map((e, i) => (
+          <mesh key={`egg-${i}`} geometry={e.geo} position={e.pos} rotation={e.rot} castShadow>
+            <meshPhysicalMaterial
+              color="#F5C33B"
+              map={omeletteTex?.map}
+              bumpMap={omeletteTex?.bumpMap}
+              bumpScale={0.018}
+              roughness={0.34}
+              clearcoat={0.5}
+            />
           </mesh>
         ))}
       </group>
 
-      {/* Lifted noodles & brushed gold-tipped chopsticks */}
+      {/* Lifted noodles & tapered rosewood chopsticks with gold caps */}
       {withChopsticks && (
         <group ref={liftedGroupRef} position={[0, explodeFactor * 0.3, 0]}>
           {liftedNoodles.map((geo, idx) => (
             <mesh key={`lift-${idx}`} geometry={geo} castShadow>
               <meshPhysicalMaterial
-                color="#E1AF4C"
-                roughness={0.2}
-                clearcoat={0.85}
-                clearcoatRoughness={0.12}
+                color="#E5B34E"
+                map={noodleTex?.map}
+                bumpMap={noodleTex?.bumpMap}
+                bumpScale={0.012}
+                roughness={0.18}
+                clearcoat={0.92}
+                clearcoatRoughness={0.1}
               />
             </mesh>
           ))}
 
-          {/* Chopstick pair */}
           <group position={[0.45, 1.48, 0.1]} rotation={[0.18, 0.25, -0.58]}>
             <mesh position={[0, 0, 0.045]} castShadow>
-              <cylinderGeometry args={[0.014, 0.028, 1.85, 14]} />
-              <meshStandardMaterial color="#18120E" roughness={0.32} metalness={0.2} />
+              <cylinderGeometry args={[0.011, 0.028, 1.85, 16]} />
+              <meshStandardMaterial
+                color="#26150E"
+                map={woodTex?.map}
+                bumpMap={woodTex?.bumpMap}
+                bumpScale={0.01}
+                roughness={0.36}
+              />
             </mesh>
             <mesh position={[0, 0.82, 0.045]}>
-              <cylinderGeometry args={[0.026, 0.028, 0.22, 14]} />
-              <meshStandardMaterial color="#D4AF37" metalness={0.92} roughness={0.2} />
+              <cylinderGeometry args={[0.026, 0.028, 0.22, 16]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
             </mesh>
 
             <mesh position={[0.04, 0.04, -0.045]} rotation={[0.06, 0, 0.05]} castShadow>
-              <cylinderGeometry args={[0.014, 0.028, 1.85, 14]} />
-              <meshStandardMaterial color="#18120E" roughness={0.32} metalness={0.2} />
+              <cylinderGeometry args={[0.011, 0.028, 1.85, 16]} />
+              <meshStandardMaterial
+                color="#26150E"
+                map={woodTex?.map}
+                bumpMap={woodTex?.bumpMap}
+                bumpScale={0.01}
+                roughness={0.36}
+              />
             </mesh>
             <mesh position={[0.08, 0.86, -0.045]} rotation={[0.06, 0, 0.05]}>
-              <cylinderGeometry args={[0.026, 0.028, 0.22, 14]} />
-              <meshStandardMaterial color="#D4AF37" metalness={0.92} roughness={0.2} />
+              <cylinderGeometry args={[0.026, 0.028, 0.22, 16]} />
+              <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
             </mesh>
           </group>
         </group>
       )}
 
-      {/* Rising steam particles */}
       {particleCount > 0 && (
         <SteamParticles count={particleCount} originY={0.34} spread={0.55} />
       )}
