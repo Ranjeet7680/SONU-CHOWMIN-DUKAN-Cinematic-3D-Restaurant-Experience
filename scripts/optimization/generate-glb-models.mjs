@@ -20,27 +20,61 @@ class MeshBuilder {
   constructor() {
     this.positions = [];
     this.normals = [];
+    this.uvs = [];
     this.indices = [];
+    this.vertexMap = new Map();
   }
 
-  addTriangle(a, b, c) {
-    const base = this.positions.length / 3;
+  _quantKey(p) {
+    return `${Math.round(p[0] * 10000)},${Math.round(p[1] * 10000)},${Math.round(p[2] * 10000)}`;
+  }
+
+  _getOrAddVertex(p, uv = [0.5, 0.5]) {
+    const key = this._quantKey(p);
+    const existing = this.vertexMap.get(key);
+    if (existing !== undefined) return existing;
+    const idx = this.positions.length / 3;
+    this.positions.push(p[0], p[1], p[2]);
+    this.normals.push(0, 0, 0);
+    this.uvs.push(uv[0], uv[1]);
+    this.vertexMap.set(key, idx);
+    return idx;
+  }
+
+  addTriangle(a, b, c, uvA = [0, 0], uvB = [1, 0], uvC = [1, 1]) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    let nx = uy * vz - uz * vy;
-    let ny = uz * vx - ux * vz;
-    let nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    nx /= len; ny /= len; nz /= len;
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
 
-    this.positions.push(...a, ...b, ...c);
-    this.normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
-    this.indices.push(base, base + 1, base + 2);
+    const i0 = this._getOrAddVertex(a, uvA);
+    const i1 = this._getOrAddVertex(b, uvB);
+    const i2 = this._getOrAddVertex(c, uvC);
+
+    for (const idx of [i0, i1, i2]) {
+      this.normals[idx * 3] += nx;
+      this.normals[idx * 3 + 1] += ny;
+      this.normals[idx * 3 + 2] += nz;
+    }
+    this.indices.push(i0, i1, i2);
   }
 
-  addQuad(a, b, c, d) {
-    this.addTriangle(a, b, c);
-    this.addTriangle(a, c, d);
+  finalizeNormals() {
+    for (let i = 0; i < this.normals.length; i += 3) {
+      const nx = this.normals[i];
+      const ny = this.normals[i + 1];
+      const nz = this.normals[i + 2];
+      const len = Math.hypot(nx, ny, nz) || 1;
+      this.normals[i] = nx / len;
+      this.normals[i + 1] = ny / len;
+      this.normals[i + 2] = nz / len;
+    }
+  }
+
+  addQuad(a, b, c, d, uvA = [0, 0], uvB = [1, 0], uvC = [1, 1], uvD = [0, 1]) {
+    this.addTriangle(a, b, c, uvA, uvB, uvC);
+    this.addTriangle(a, c, d, uvA, uvC, uvD);
   }
 
   addLathe(profile, segments = 32) {
@@ -201,8 +235,10 @@ function buildGlbFromPrimitives(parts) {
 
   for (let idx = 0; idx < parts.length; idx++) {
     const part = parts[idx];
+    part.builder.finalizeNormals();
     const posArr = new Float32Array(part.builder.positions);
     const normArr = new Float32Array(part.builder.normals);
+    const uvArr = new Float32Array(part.builder.uvs);
     const idxArr = new Uint32Array(part.builder.indices);
 
     let minX = Infinity, minY = Infinity, minZ = Infinity;
@@ -215,6 +251,7 @@ function buildGlbFromPrimitives(parts) {
 
     const posBuf = Buffer.from(posArr.buffer);
     const normBuf = Buffer.from(normArr.buffer);
+    const uvBuf = Buffer.from(uvArr.buffer);
     const idxBuf = Buffer.from(idxArr.buffer);
 
     const posViewIdx = bufferViews.length;
@@ -226,6 +263,11 @@ function buildGlbFromPrimitives(parts) {
     bufferViews.push({ buffer: 0, byteOffset, byteLength: normBuf.length, target: 34962 });
     byteOffset += normBuf.length;
     bufferChunks.push(normBuf);
+
+    const uvViewIdx = bufferViews.length;
+    bufferViews.push({ buffer: 0, byteOffset, byteLength: uvBuf.length, target: 34962 });
+    byteOffset += uvBuf.length;
+    bufferChunks.push(uvBuf);
 
     const idxViewIdx = bufferViews.length;
     bufferViews.push({ buffer: 0, byteOffset, byteLength: idxBuf.length, target: 34963 });
@@ -250,6 +292,14 @@ function buildGlbFromPrimitives(parts) {
       type: "VEC3",
     });
 
+    const uvAccIdx = accessors.length;
+    accessors.push({
+      bufferView: uvViewIdx,
+      componentType: 5126,
+      count: uvArr.length / 2,
+      type: "VEC2",
+    });
+
     const idxAccIdx = accessors.length;
     accessors.push({
       bufferView: idxViewIdx,
@@ -272,7 +322,7 @@ function buildGlbFromPrimitives(parts) {
       name: part.name,
       primitives: [
         {
-          attributes: { POSITION: posAccIdx, NORMAL: normAccIdx },
+          attributes: { POSITION: posAccIdx, NORMAL: normAccIdx, TEXCOORD_0: uvAccIdx },
           indices: idxAccIdx,
           material: idx,
         },
