@@ -96,72 +96,97 @@ export function LocationSection() {
           </div>
         </div>
 
-        {/* Right: Complete Address & Timing Card */}
-        <div className="border border-[#D4AF37]/30 bg-[#03070D]/90 p-7 sm:p-10 lg:col-span-6">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#D4AF37]/40 bg-[#0C1C32] text-[#FFD166]">
-              <MapPin className="h-6 w-6" />
-            </div>
-            <div>
-              <h3 className="font-display text-2xl font-bold text-[#FFF5DF]">
-                {RESTAURANT.name}
-              </h3>
-              <address className="mt-2 space-y-0.5 text-base not-italic leading-relaxed text-[#B8BDC7]">
-                <p>{RESTAURANT.address.line1}</p>
-                <p>{RESTAURANT.address.line2}</p>
-                <p>{RESTAURANT.address.line3}</p>
-                <p>{RESTAURANT.address.line4}</p>
-              </address>
+        {/* Right: Complete Address, Timing & Address-Based Map */}
+        <div className="space-y-5 lg:col-span-6">
+          <div className="border border-[#D4AF37]/30 bg-[#03070D]/90 p-7 sm:p-9">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#D4AF37]/40 bg-[#0C1C32] text-[#FFD166]">
+                <MapPin className="h-6 w-6" />
+              </div>
+              <div>
+                <h3 className="font-display text-2xl font-bold text-[#FFF5DF]">
+                  {RESTAURANT.name}
+                </h3>
+                <address className="mt-2 space-y-0.5 text-base not-italic leading-relaxed text-[#B8BDC7]">
+                  <p>{RESTAURANT.address.line1}</p>
+                  <p>{RESTAURANT.address.line2}</p>
+                  <p>{RESTAURANT.address.line3}</p>
+                  <p>{RESTAURANT.address.line4}</p>
+                </address>
 
-              <button
-                type="button"
-                onClick={handleCopyAddress}
-                className="mt-4 inline-flex items-center gap-2 border border-[#D4AF37]/35 bg-[#061426] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#FFD166] transition hover:border-[#FFD166]"
-              >
-                {copied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#25D366]" />
-                    <span>Address Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    <span>Copy Address</span>
-                  </>
-                )}
-              </button>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleCopyAddress}
+                    className="inline-flex items-center gap-2 border border-[#D4AF37]/35 bg-[#061426] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#FFD166] transition hover:border-[#FFD166]"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#25D366]" />
+                        <span>Address Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Copy Address</span>
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href={RESTAURANT.mapsSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 border border-[#D4AF37]/35 bg-[#061426] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#FFF5DF] transition hover:border-[#FFD166] hover:text-[#FFD166]"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
+                    <span>View on Map</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-8 grid gap-5 border-t border-[#D4AF37]/20 pt-6 sm:grid-cols-2">
+              <div className="flex items-start gap-3">
+                <Clock className="mt-0.5 h-5 w-5 text-[#D4AF37]" />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#FFD166]">
+                    Opening Hours
+                  </p>
+                  <p className="mt-1 text-sm text-[#FFF5DF]">{RESTAURANT.hoursDisplay}</p>
+                  <p className="text-xs text-[#B8BDC7]">
+                    Open Time: {status.openTimeLabel} • Close: {status.closeTimeLabel} (IST)
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <PhoneCall className="mt-0.5 h-5 w-5 text-[#D4AF37]" />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#FFD166]">
+                    Phone &amp; WhatsApp
+                  </p>
+                  <a
+                    href={RESTAURANT.phoneHref}
+                    className="mt-1 block text-sm text-[#FFF5DF] hover:text-[#FFD166]"
+                  >
+                    {RESTAURANT.phoneDisplay}
+                  </a>
+                  <p className="text-xs text-[#B8BDC7]">Shop Pickup &amp; Order Inquiry</p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-8 grid gap-5 border-t border-[#D4AF37]/20 pt-6 sm:grid-cols-2">
-            <div className="flex items-start gap-3">
-              <Clock className="mt-0.5 h-5 w-5 text-[#D4AF37]" />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#FFD166]">
-                  Opening Hours
-                </p>
-                <p className="mt-1 text-sm text-[#FFF5DF]">{RESTAURANT.hoursDisplay}</p>
-                <p className="text-xs text-[#B8BDC7]">
-                  Open Time: {status.openTimeLabel} • Close: {status.closeTimeLabel} (IST)
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <PhoneCall className="mt-0.5 h-5 w-5 text-[#D4AF37]" />
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#FFD166]">
-                  Phone &amp; WhatsApp
-                </p>
-                <a
-                  href={RESTAURANT.phoneHref}
-                  className="mt-1 block text-sm text-[#FFF5DF] hover:text-[#FFD166]"
-                >
-                  {RESTAURANT.phoneDisplay}
-                </a>
-                <p className="text-xs text-[#B8BDC7]">Shop Pickup &amp; Order Inquiry</p>
-              </div>
-            </div>
+          {/* Address-based Google Maps Embed (no invented coordinates) */}
+          <div className="overflow-hidden border border-[#D4AF37]/30 bg-[#03070D]">
+            <iframe
+              title="Sonu Chowmin Dukan Location Map — Near SBI Digwadih 10 No., Jealgora, Dhanbad"
+              src={RESTAURANT.mapsEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-56 w-full border-0 grayscale-[20%] contrast-[1.08] invert-[92%] hue-rotate-[180deg]"
+            />
           </div>
         </div>
       </div>
