@@ -12,7 +12,7 @@ import { SteamParticles } from "@/scenes/shared/SteamParticles";
 import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 import { StudioEnvironment } from "@/scenes/shared/StudioEnvironment";
 import { getFoodTextures } from "@/scenes/shared/foodTextures";
-import { SculptedFoodDome } from "@/scenes/shared/SculptedFoodDome";
+import { StarterDishModel } from "@/scenes/shared/StarterDishModel";
 import { flameVertexShader, flameFragmentShader } from "@/shaders/flameShader";
 
 interface FoodSceneProps {
@@ -46,39 +46,12 @@ function DishAnimationRig({
 }: FoodSceneProps) {
   const outerRef = useRef<THREE.Group>(null);
   const fallingGroupRef = useRef<THREE.Group>(null);
-  const chilliPiecesRef = useRef<THREE.Group>(null);
-  const manchurianBallsRef = useRef<THREE.Group>(null);
   const flameRef = useRef<THREE.ShaderMaterial>(null);
 
   const flameUniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
-  const ceramicTex = useMemo(() => getFoodTextures("ceramic"), []);
   const chickenTex = useMemo(() => getFoodTextures("chicken"), []);
-  const manchurianTex = useMemo(() => getFoodTextures("manchurian"), []);
   const omeletteTex = useMemo(() => getFoodTextures("omelette"), []);
 
-  const bowlGeo = useMemo(() => {
-    const pts = [
-      new THREE.Vector2(0.001, -0.4),
-      new THREE.Vector2(0.52, -0.4),
-      new THREE.Vector2(0.7, -0.2),
-      new THREE.Vector2(0.95, 0.12),
-      new THREE.Vector2(1.04, 0.28),
-      new THREE.Vector2(0.99, 0.3),
-      new THREE.Vector2(0.84, 0.08),
-      new THREE.Vector2(0.58, -0.2),
-      new THREE.Vector2(0.001, -0.28),
-    ];
-    return new THREE.LatheGeometry(pts, 52);
-  }, []);
-
-  const chilliGeos = useMemo(
-    () => Array.from({ length: 14 }, (_, i) => createOrganicGeo(0.125, i * 2.3 + 1, 3, 0.25)),
-    []
-  );
-  const manchurianGeos = useMemo(
-    () => Array.from({ length: 8 }, (_, i) => createOrganicGeo(0.155, i * 3.1 + 5, 3, 0.13)),
-    []
-  );
   const eggCurdGeo = useMemo(() => createOrganicGeo(0.075, 9.1, 2, 0.28), []);
   const chickenStripGeo = useMemo(() => createOrganicGeo(0.085, 11.4, 2, 0.26), []);
 
@@ -99,21 +72,6 @@ function DishAnimationRig({
         child.position.y = 0.85 - cycle * 0.58;
         child.rotation.x += delta * 1.4;
         child.rotation.z += delta * 0.9;
-      });
-    }
-
-    if (chilliPiecesRef.current && !reducedMotion) {
-      chilliPiecesRef.current.rotation.y += delta * 0.35;
-      chilliPiecesRef.current.children.forEach((child, idx) => {
-        child.position.y += Math.sin(t * 1.8 + idx) * 0.0015;
-        child.rotation.x += delta * 0.45;
-      });
-    }
-
-    if (manchurianBallsRef.current && !reducedMotion) {
-      manchurianBallsRef.current.children.forEach((ball, idx) => {
-        ball.rotation.y += delta * (0.6 + (idx % 3) * 0.25);
-        ball.rotation.x += delta * 0.3;
       });
     }
 
@@ -286,85 +244,11 @@ function DishAnimationRig({
       case "starter-chicken-chilli":
         return (
           <group>
-            <mesh geometry={bowlGeo} castShadow receiveShadow>
-              <meshPhysicalMaterial
-                color="#101722"
-                map={ceramicTex?.map}
-                bumpMap={ceramicTex?.bumpMap}
-                bumpScale={0.015}
-                roughness={0.28}
-                metalness={0.18}
-                clearcoat={0.6}
-              />
-            </mesh>
-            <mesh position={[0, 0.29, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[1.015, 0.012, 12, 56]} />
-              <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
-            </mesh>
-
-            {/* Photometric sculpted chilli-sauce & glazed chicken bed */}
-            <SculptedFoodDome
-              imagePath="/images/chicken-chilli.jpg"
-              radius={0.86}
-              height={0.28}
-              yOffset={0.07}
-              bumpScale={0.055}
-              clearcoat={0.96}
-              cropScale={0.54}
+            <StarterDishModel
+              kind="starter-chicken-chilli"
+              particleCount={Math.round(30 * particleScale)}
+              animateMotion={!reducedMotion}
             />
-
-            {/* Organic crispy fried chicken nuggets + curved capsicum & onion rings */}
-            <group ref={chilliPiecesRef}>
-              {chilliGeos.map((geo, i) => {
-                const a = (i / chilliGeos.length) * Math.PI * 2;
-                const r = i < 4 ? 0.16 : 0.26 + (i % 4) * 0.12;
-                const y = 0.24 + (i % 4) * 0.15;
-                return (
-                  <mesh
-                    key={i}
-                    geometry={geo}
-                    position={[r * Math.cos(a), y, r * Math.sin(a)]}
-                    rotation={[i, a, i * 0.4]}
-                    castShadow
-                  >
-                    <meshPhysicalMaterial
-                      color="#A61D0E"
-                      map={chickenTex?.map}
-                      bumpMap={chickenTex?.bumpMap}
-                      bumpScale={0.024}
-                      roughnessMap={chickenTex?.roughnessMap}
-                      roughness={0.14}
-                      clearcoat={1}
-                      clearcoatRoughness={0.06}
-                    />
-                  </mesh>
-                );
-              })}
-
-              {Array.from({ length: 10 }, (_, i) => {
-                const a = (i / 10) * Math.PI * 2 + 0.3;
-                const r = 0.3 + (i % 3) * 0.14;
-                return (
-                  <mesh
-                    key={`p-${i}`}
-                    position={[r * Math.cos(a), 0.3 + (i % 3) * 0.14, r * Math.sin(a)]}
-                    rotation={[0.4, a, 0.3]}
-                  >
-                    {i % 2 === 0 ? (
-                      <torusGeometry args={[0.085, 0.014, 8, 18, Math.PI * 1.2]} />
-                    ) : (
-                      <torusGeometry args={[0.075, 0.012, 8, 18]} />
-                    )}
-                    <meshPhysicalMaterial
-                      color={i % 2 === 0 ? "#248C34" : "#E6B8C9"}
-                      roughness={0.2}
-                      clearcoat={0.85}
-                    />
-                  </mesh>
-                );
-              })}
-            </group>
-
             <mesh position={[0, -0.45, 0]}>
               <planeGeometry args={[1.4, 0.65, 12, 12]} />
               <shaderMaterial
@@ -378,89 +262,16 @@ function DishAnimationRig({
                 blending={THREE.AdditiveBlending}
               />
             </mesh>
-            <SteamParticles count={Math.round(30 * particleScale)} originY={0.35} spread={0.5} color="#FFD8A8" />
           </group>
         );
 
       case "starter-manchurian":
         return (
-          <group>
-            <mesh geometry={bowlGeo} castShadow receiveShadow>
-              <meshPhysicalMaterial
-                color="#101722"
-                map={ceramicTex?.map}
-                bumpMap={ceramicTex?.bumpMap}
-                bumpScale={0.015}
-                roughness={0.28}
-                metalness={0.18}
-                clearcoat={0.6}
-              />
-            </mesh>
-            <mesh position={[0, 0.29, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[1.015, 0.012, 12, 56]} />
-              <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
-            </mesh>
-
-            <SculptedFoodDome
-              imagePath="/images/manchurian.jpg"
-              radius={0.86}
-              height={0.28}
-              yOffset={0.07}
-              bumpScale={0.052}
-              clearcoat={0.96}
-              cropScale={0.54}
-            />
-
-            {/* Organic bumpy Manchurian balls coated in glossy soy-garlic glaze */}
-            <group ref={manchurianBallsRef}>
-              {[
-                [0, 0.34, 0],
-                [0.34, 0.22, 0.18],
-                [-0.32, 0.22, 0.2],
-                [0.14, 0.2, -0.35],
-                [-0.34, 0.2, -0.2],
-                [0.36, 0.18, -0.22],
-                [0.18, 0.38, 0.24],
-                [-0.16, 0.36, -0.18],
-              ].map((pos, idx) => (
-                <mesh
-                  key={idx}
-                  geometry={manchurianGeos[idx]}
-                  position={pos as [number, number, number]}
-                  castShadow
-                >
-                  <meshPhysicalMaterial
-                    color="#63290E"
-                    map={manchurianTex?.map}
-                    bumpMap={manchurianTex?.bumpMap}
-                    bumpScale={0.025}
-                    roughnessMap={manchurianTex?.roughnessMap}
-                    roughness={0.12}
-                    clearcoat={1}
-                    clearcoatRoughness={0.05}
-                  />
-                </mesh>
-              ))}
-            </group>
-
-            <group ref={fallingGroupRef}>
-              {Array.from({ length: 12 }, (_, i) => {
-                const a = (i / 12) * Math.PI * 2;
-                const r = 0.12 + (i % 4) * 0.12;
-                return (
-                  <mesh
-                    key={i}
-                    position={[r * Math.cos(a), 0.55, r * Math.sin(a)]}
-                    rotation={[Math.PI / 2, 0, i]}
-                  >
-                    <torusGeometry args={[0.032, 0.011, 8, 16]} />
-                    <meshPhysicalMaterial color="#4DC23C" roughness={0.3} clearcoat={0.5} />
-                  </mesh>
-                );
-              })}
-            </group>
-            <SteamParticles count={Math.round(30 * particleScale)} originY={0.35} spread={0.48} />
-          </group>
+          <StarterDishModel
+            kind="starter-manchurian"
+            particleCount={Math.round(30 * particleScale)}
+            animateMotion={!reducedMotion}
+          />
         );
     }
   };

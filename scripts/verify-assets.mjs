@@ -27,6 +27,8 @@ for (const mdl of modelMatches) {
 }
 
 assert.ok(fs.existsSync(path.resolve("public/images/hero-chowmin-scene.jpg")), "Missing hero-chowmin-scene.jpg");
+assert.ok(fs.existsSync(path.resolve("public/textures/paratha-crust.jpg")), "Missing paratha-crust.jpg");
+assert.ok(fs.existsSync(path.resolve("public/textures/crispy-chicken.jpg")), "Missing crispy-chicken.jpg");
 assert.ok(fs.existsSync(path.resolve("public/logo/sonu-emblem.jpg")), "Missing emblem");
 assert.ok(fs.existsSync(path.resolve("public/models/logo-3d.glb")), "Missing logo-3d.glb");
 
