@@ -94,8 +94,8 @@ export default function RootLayout({
     priceRange: "₹20 - ₹100",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "G/F Nanak Niwas, Near SBI Digwadih 10 No., P.O. Jealgora",
-      addressLocality: "Dhanbad",
+      streetAddress: "Near PC28+28M, Dhanbad - Sindri Rd, Digwadih",
+      addressLocality: "Jorapokhar, Dhanbad",
       addressRegion: "Jharkhand",
       postalCode: "828110",
       addressCountry: "IN",

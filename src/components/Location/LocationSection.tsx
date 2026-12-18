@@ -181,7 +181,7 @@ export function LocationSection() {
           {/* Address-based Google Maps Embed (no invented coordinates) */}
           <div className="overflow-hidden border border-[#D4AF37]/30 bg-[#03070D]">
             <iframe
-              title="Sonu Chowmin Dukan Location Map — Near SBI Digwadih 10 No., Jealgora, Dhanbad"
+              title="Sonu Chowmin Dukan Location Map — Near PC28+28M, Dhanbad - Sindri Rd, Digwadih, Jorapokhar"
               src={RESTAURANT.mapsEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"

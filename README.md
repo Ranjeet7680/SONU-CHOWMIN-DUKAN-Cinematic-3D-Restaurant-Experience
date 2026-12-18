@@ -16,7 +16,7 @@ A production-ready, cinematic scroll-based 3D restaurant experience built with *
 - **Restaurant:** SONU CHOWMIN DUKAN
 - **Opening Hours:** 4:00 PM – 10:00 PM (`Asia/Kolkata`)
 - **Phone / WhatsApp:** +91 90602 71631
-- **Address:** G/F Nanak Niwas, Near SBI Digwadih 10 No., P.O. Jealgora, Dist. Dhanbad, Jharkhand – 828110, India
+- **Address:** Near PC28+28M, Dhanbad - Sindri Rd, Digwadih, Jorapokhar, Jharkhand 828110 (G/F Nanak Niwas, Near SBI Digwadih 10 No.)
 
 ---
 
