@@ -13,6 +13,13 @@ export interface OperatingSchedule {
   }>;
 }
 
+const SHOP_COORDINATES = {
+  lat: 23.6999471,
+  lng: 86.4154694,
+} as const;
+
+const SHOP_COORDS_QUERY = `${SHOP_COORDINATES.lat},${SHOP_COORDINATES.lng}`;
+
 export const RESTAURANT = {
   name: "SONU CHOWMIN DUKAN",
   shortName: "Sonu Chowmin",
@@ -27,6 +34,7 @@ export const RESTAURANT = {
   currency: "INR",
   currencySymbol: "₹",
   hoursDisplay: "4:00 PM – 10:00 PM",
+  coordinates: SHOP_COORDINATES,
   address: {
     line1: "Near PC28+28M, Dhanbad - Sindri Rd,",
     line2: "Digwadih, Jorapokhar,",
@@ -37,20 +45,14 @@ export const RESTAURANT = {
   },
   mapsDirectionsUrl:
     "https://www.google.com/maps/dir/?api=1&destination=" +
-    encodeURIComponent(
-      "PC28+28M, Dhanbad - Sindri Rd, Digwadih, Jorapokhar, Jharkhand 828110"
-    ),
+    encodeURIComponent(SHOP_COORDS_QUERY),
   mapsSearchUrl:
     "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent(
-      "PC28+28M, Dhanbad - Sindri Rd, Digwadih, Jorapokhar, Jharkhand 828110"
-    ),
+    encodeURIComponent(SHOP_COORDS_QUERY),
   mapsEmbedUrl:
     "https://maps.google.com/maps?q=" +
-    encodeURIComponent(
-      "PC28+28M, Dhanbad - Sindri Rd, Digwadih, Jorapokhar, Jharkhand 828110"
-    ) +
-    "&t=&z=16&ie=UTF8&iwloc=&output=embed",
+    encodeURIComponent(SHOP_COORDS_QUERY) +
+    "&t=&z=17&ie=UTF8&iwloc=&output=embed",
   schedule: {
     timezone: "Asia/Kolkata",
     openHour: 16,

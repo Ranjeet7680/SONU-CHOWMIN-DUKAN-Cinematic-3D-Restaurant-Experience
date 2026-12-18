@@ -178,7 +178,7 @@ export function LocationSection() {
             </div>
           </div>
 
-          {/* Address-based Google Maps Embed (no invented coordinates) */}
+          {/* Coordinate-based Google Maps Embed */}
           <div className="overflow-hidden border border-[#D4AF37]/30 bg-[#03070D]">
             <iframe
               title="Sonu Chowmin Dukan Location Map — Near PC28+28M, Dhanbad - Sindri Rd, Digwadih, Jorapokhar"

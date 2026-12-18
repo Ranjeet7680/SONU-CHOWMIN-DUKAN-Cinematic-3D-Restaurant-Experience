@@ -100,6 +100,12 @@ export default function RootLayout({
       postalCode: "828110",
       addressCountry: "IN",
     },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: RESTAURANT.coordinates.lat,
+      longitude: RESTAURANT.coordinates.lng,
+    },
+    hasMap: RESTAURANT.mapsSearchUrl,
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
