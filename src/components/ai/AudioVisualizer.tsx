@@ -154,14 +154,14 @@ export function AudioVisualizer({
     return (
       <div
         className={`flex items-center justify-center rounded-full border-2 border-[#D4AF37] bg-[radial-gradient(circle,#FFD166_0%,#C79622_45%,#061426_100%)] ${
-          size === "sm" ? "h-16 w-16" : "h-52 w-52"
+          size === "sm" ? "h-full w-full" : "h-52 w-52"
         }`}
       />
     );
   }
 
   return (
-    <div className={size === "sm" ? "h-20 w-20" : "h-64 w-64 sm:h-80 sm:w-80"}>
+    <div className={size === "sm" ? "h-full w-full" : "h-64 w-64 sm:h-80 sm:w-80"}>
       <Canvas
         dpr={perf.dpr}
         camera={{ position: [0, 0, 2.75], fov: 40 }}

@@ -48,9 +48,9 @@ export function FloatingAIOrb() {
     <div
       className={`fixed right-3 z-40 flex flex-col items-end gap-2 lg:right-6 lg:bottom-6 ${mobileBottomClass}`}
     >
-      {/* Subtle Dot-style proactive pill (dismissable & disableable) */}
+      {/* Subtle Dot-style proactive pill (desktop only so mobile CTAs stay unobstructed) */}
       {proactiveVisible && !expanded && (
-        <div className="flex max-w-[240px] items-center gap-2 border border-[#D4AF37]/40 bg-[#080B10]/95 px-3 py-2 text-xs text-[#FFF5E1] shadow-xl backdrop-blur-md sm:max-w-xs">
+        <div className="hidden max-w-xs items-center gap-2 border border-[#D4AF37]/40 bg-[#080B10]/95 px-3 py-2 text-xs text-[#FFF5E1] shadow-xl backdrop-blur-md lg:flex">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#FFD166]" />
           <button
             type="button"
@@ -125,7 +125,7 @@ export function FloatingAIOrb() {
         type="button"
         aria-label="Open Sonu AI Food Companion"
         onClick={() => setExpanded((v) => !v)}
-        className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-[#D4AF37]/55 bg-[#080B10]/90 shadow-[0_10px_30px_rgba(212,175,55,0.3)] backdrop-blur-md transition active:scale-95 hover:scale-105 hover:border-[#FFD166] lg:h-20 lg:w-20"
+        className="group relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-[#D4AF37]/60 bg-[radial-gradient(circle_at_35%_30%,#FFD166_0%,#C79622_48%,#080B10_100%)] shadow-[0_10px_30px_rgba(212,175,55,0.35)] backdrop-blur-md transition active:scale-95 hover:scale-105 hover:border-[#FFD166] lg:h-20 lg:w-20"
       >
         <AudioVisualizer orbState={orbState} size="sm" />
         <span className="sr-only">Sonu AI</span>

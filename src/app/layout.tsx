@@ -135,9 +135,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      style={{ backgroundColor: "#080B10", color: "#FFF5E1" }}
       className={`${playfair.variable} ${inter.variable} ${greatVibes.variable}`}
     >
-      <body className="film-grain bg-[#080B10] text-[#FFF5E1] antialiased selection:bg-[#D4AF37]/30 selection:text-[#FFD166]">
+      <body
+        style={{ backgroundColor: "#080B10", color: "#FFF5E1" }}
+        className="film-grain bg-[#080B10] text-[#FFF5E1] antialiased selection:bg-[#D4AF37]/30 selection:text-[#FFD166]"
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(restaurantJsonLd) }}

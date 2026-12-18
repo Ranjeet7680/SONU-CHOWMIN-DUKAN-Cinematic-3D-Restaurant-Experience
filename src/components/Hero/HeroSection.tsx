@@ -85,16 +85,17 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
       id="home"
       ref={sectionRef}
       onPointerMove={handlePointerMove}
+      style={{ backgroundColor: "#080B10" }}
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#080B10] pt-18 pb-20 sm:pt-22 sm:pb-8"
     >
       {/* Photorealistic Kitchen Hero Centerpiece (default) */}
       {!interactive3D && (
         <motion.div
           aria-hidden="true"
-          initial={{ opacity: 0, scale: 1.04 }}
+          initial={{ opacity: 1, scale: 1.02 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+          transition={{ duration: 0.9, ease: "easeOut" }}
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden bg-[#080B10]"
         >
           <div
             ref={bgParallaxRef}
@@ -106,11 +107,12 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
               alt="Steaming Indian street-style chowmin bowl with wooden chopsticks"
               fill
               priority
-              className="object-cover object-center opacity-95"
+              className="object-cover object-[center_32%] opacity-90 sm:object-center sm:opacity-95"
               sizes="100vw"
             />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-[#080B10]/85 via-transparent to-[#080B10]/95" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#080B10]/90 via-[#080B10]/20 to-[#080B10]" />
+          <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#080B10] via-[#080B10]/78 to-transparent sm:h-[48%]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_36%,#080B10_92%)]" />
         </motion.div>
       )}
@@ -184,8 +186,8 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
       )}
 
       {/* Top Subtle Status, 3D Mode Toggle & Location Bar */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 sm:px-8">
-        <div className="inline-flex items-center gap-2.5 border border-[#D4AF37]/30 bg-[#080B10]/75 px-3.5 py-1.5 text-xs tracking-wider text-[#FFF5E1] backdrop-blur-sm">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-8">
+        <div className="inline-flex shrink-0 items-center gap-2 border border-[#D4AF37]/30 bg-[#080B10]/80 px-2.5 py-1.5 text-[11px] tracking-wider text-[#FFF5E1] backdrop-blur-sm sm:gap-2.5 sm:px-3.5 sm:text-xs">
           <span
             className={`h-2 w-2 rounded-full ${
               status.isOpen
@@ -196,12 +198,12 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
           <span>{status.label}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           {perf.webglSupported && (
             <button
               type="button"
               onClick={() => setInteractive3D((v) => !v)}
-              className="inline-flex items-center gap-1.5 border border-[#D4AF37]/40 bg-[#080B10]/75 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD166] backdrop-blur-sm transition hover:border-[#FFD166]"
+              className="inline-flex shrink-0 items-center gap-1.5 border border-[#D4AF37]/40 bg-[#080B10]/80 px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#FFD166] backdrop-blur-sm transition hover:border-[#FFD166] sm:px-3 sm:text-[11px]"
             >
               {interactive3D ? (
                 <>
@@ -224,7 +226,7 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
         </div>
       </div>
 
-      {!interactive3D && <div className="min-h-[130px] flex-1 sm:min-h-[250px]" />}
+      {!interactive3D && <div className="min-h-[180px] flex-1 sm:min-h-[250px]" />}
 
       {/* Bottom Hero Typography & CTAs */}
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-4 px-5 sm:gap-5 sm:px-8 lg:flex-row lg:items-end lg:pr-28">
