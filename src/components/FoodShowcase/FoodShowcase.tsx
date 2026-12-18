@@ -207,11 +207,18 @@ export function FoodShowcase() {
                   <motion.div
                     key={activeItem.id}
                     ref={dishCardRef}
+                    drag={perf.isMobile && !perf.reducedMotion ? "x" : false}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.22}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -45) switchToDish(activeIndex + 1);
+                      else if (info.offset.x > 45) switchToDish(activeIndex - 1);
+                    }}
                     initial={{ opacity: 0, scale: 0.9, rotate: -6 }}
                     animate={{ opacity: 1, scale: 1, rotate: 0 }}
                     exit={{ opacity: 0, scale: 0.92, rotate: 6 }}
-                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative h-64 w-64 overflow-hidden rounded-full border border-[#D4AF37]/45 shadow-[0_32px_90px_rgba(0,0,0,0.9)] transition-transform duration-200 ease-out will-change-transform sm:h-80 sm:w-80 lg:h-[380px] lg:w-[380px]"
+                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                    className="animate-float-slow relative h-60 w-60 overflow-hidden rounded-full border border-[#D4AF37]/50 shadow-[0_28px_70px_rgba(0,0,0,0.9)] transition-transform duration-200 ease-out will-change-transform sm:h-80 sm:w-80 lg:h-[380px] lg:w-[380px]"
                   >
                     <Image
                       src={activeItem.imagePath}

@@ -61,11 +61,52 @@ export function isBrowserTTSSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
+let cachedVoices: SpeechSynthesisVoice[] = [];
+
+export function preloadMobileVoices(): void {
+  if (!isBrowserTTSSupported()) return;
+  const load = () => {
+    const v = window.speechSynthesis.getVoices();
+    if (v && v.length > 0) cachedVoices = v;
+  };
+  load();
+  window.speechSynthesis.onvoiceschanged = load;
+}
+
+export function playVoiceChime(kind: "start" | "ready" = "start"): void {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    const now = ctx.currentTime;
+    osc.frequency.setValueAtTime(kind === "start" ? 520 : 660, now);
+    osc.frequency.exponentialRampToValueAtTime(kind === "start" ? 740 : 880, now + 0.09);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.15);
+    window.setTimeout(() => void ctx.close(), 220);
+  } catch {
+    // Ignore audio context restriction
+  }
+}
+
 /**
  * Must be called synchronously inside a user tap handler on iOS Safari & Android Chrome
  * so subsequent async speechSynthesis calls are permitted by the browser autoplay policy.
  */
 export function unlockMobileTTS(): void {
+  preloadMobileVoices();
+  playVoiceChime("start");
   if (!isBrowserTTSSupported()) return;
   try {
     window.speechSynthesis.cancel();
@@ -80,7 +121,8 @@ export function unlockMobileTTS(): void {
 
 function pickBestVoice(targetLang: string): SpeechSynthesisVoice | null {
   if (!isBrowserTTSSupported()) return null;
-  const voices = window.speechSynthesis.getVoices();
+  const voices =
+    cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices();
   if (!voices || voices.length === 0) return null;
 
   const langPrefix = targetLang.split("-")[0].toLowerCase();
@@ -95,6 +137,7 @@ function pickBestVoice(targetLang: string): SpeechSynthesisVoice | null {
 }
 
 let ttsWatchdogTimer: number | null = null;
+let ttsKeepAliveTimer: number | null = null;
 
 export function speakText(
   text: string,
@@ -107,11 +150,7 @@ export function speakText(
     return false;
   }
   try {
-    if (ttsWatchdogTimer) {
-      window.clearTimeout(ttsWatchdogTimer);
-      ttsWatchdogTimer = null;
-    }
-    window.speechSynthesis.cancel();
+    stopSpeaking();
 
     const clean = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
     if (!clean) {
@@ -127,7 +166,7 @@ export function speakText(
       utterance.voice = voice;
       utterance.lang = voice.lang;
     }
-    utterance.rate = 1.02;
+    utterance.rate = 1.0;
     utterance.pitch = 1.0;
 
     let finished = false;
@@ -137,6 +176,10 @@ export function speakText(
       if (ttsWatchdogTimer) {
         window.clearTimeout(ttsWatchdogTimer);
         ttsWatchdogTimer = null;
+      }
+      if (ttsKeepAliveTimer) {
+        window.clearInterval(ttsKeepAliveTimer);
+        ttsKeepAliveTimer = null;
       }
       onEnd?.();
     };
@@ -148,7 +191,14 @@ export function speakText(
     onStart?.();
     window.speechSynthesis.speak(utterance);
 
-    // Watchdog prevents mobile browsers from hanging in speaking state if onend doesn't fire
+    // Prevent Chrome Android from silently pausing longer utterances
+    ttsKeepAliveTimer = window.setInterval(() => {
+      if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+        window.speechSynthesis.pause();
+        window.speechSynthesis.resume();
+      }
+    }, 8000);
+
     const estimatedMs = Math.min(18000, Math.max(3500, clean.length * 85));
     ttsWatchdogTimer = window.setTimeout(finishOnce, estimatedMs);
     return true;
@@ -162,6 +212,10 @@ export function stopSpeaking(): void {
   if (ttsWatchdogTimer) {
     window.clearTimeout(ttsWatchdogTimer);
     ttsWatchdogTimer = null;
+  }
+  if (ttsKeepAliveTimer) {
+    window.clearInterval(ttsKeepAliveTimer);
+    ttsKeepAliveTimer = null;
   }
   if (!isBrowserTTSSupported()) return;
   try {

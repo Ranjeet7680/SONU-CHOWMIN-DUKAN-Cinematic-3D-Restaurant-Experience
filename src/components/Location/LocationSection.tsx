@@ -65,12 +65,12 @@ export function LocationSection() {
           </div>
 
           {/* Action Buttons */}
-          <div className="mt-8 flex flex-wrap gap-3.5">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-3.5">
             <a
               href={RESTAURANT.mapsDirectionsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-[#D4AF37] bg-[#D4AF37] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#03070D] transition hover:bg-[#FFD166]"
+              className="col-span-2 inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#D4AF37] bg-[#D4AF37] px-6 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#03070D] transition active:scale-[0.98] hover:bg-[#FFD166] sm:col-span-1"
             >
               <Navigation className="h-4 w-4" />
               <span>Get Directions</span>
@@ -78,19 +78,19 @@ export function LocationSection() {
 
             <a
               href={RESTAURANT.phoneHref}
-              className="inline-flex items-center gap-2 border border-[#D4AF37]/45 bg-[#03070D]/70 px-6 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#FFF5DF] transition hover:border-[#FFD166] hover:text-[#FFD166]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#D4AF37]/45 bg-[#03070D]/70 px-4 py-3 text-xs font-bold uppercase tracking-[0.14em] text-[#FFF5DF] transition active:scale-[0.98] hover:border-[#FFD166] hover:text-[#FFD166] sm:px-6 sm:tracking-[0.18em]"
             >
-              <PhoneCall className="h-4 w-4 text-[#D4AF37]" />
-              <span>Call {RESTAURANT.phoneDisplay}</span>
+              <PhoneCall className="h-4 w-4 shrink-0 text-[#D4AF37]" />
+              <span className="truncate">Call Now</span>
             </a>
 
             <a
               href={RESTAURANT.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 border border-[#25D366]/65 bg-[#03070D]/70 px-6 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#FFF5DF] transition hover:bg-[#25D366]/15"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#25D366]/65 bg-[#03070D]/70 px-4 py-3 text-xs font-bold uppercase tracking-[0.14em] text-[#FFF5DF] transition active:scale-[0.98] hover:bg-[#25D366]/15 sm:px-6 sm:tracking-[0.18em]"
             >
-              <MessageCircle className="h-4 w-4 text-[#25D366]" />
+              <MessageCircle className="h-4 w-4 shrink-0 text-[#25D366]" />
               <span>WhatsApp</span>
             </a>
           </div>

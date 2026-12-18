@@ -8,6 +8,7 @@ import { useAIConversation } from "@/hooks/useAIConversation";
 import {
   getBcp47ForLanguage,
   isBrowserSpeechRecognitionSupported,
+  preloadMobileVoices,
   speakText,
   stopSpeaking,
   unlockMobileTTS,
@@ -50,6 +51,14 @@ export function useVoiceSession() {
   const [sttSupported, setSttSupported] = useState(true);
   const [sessionMode, setSessionMode] = useState<"demo" | "live">("demo");
   const [voiceActive, setVoiceActive] = useState(false);
+  const [isRecordingFallback, setIsRecordingFallback] = useState(false);
+
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+
+  useEffect(() => {
+    preloadMobileVoices();
+  }, []);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const activeRef = useRef(false);
@@ -311,11 +320,12 @@ export function useVoiceSession() {
     }
   }, [isVoiceOpen, stopSession]);
 
-  return {
+    return {
     mic,
     audioLevel,
     orbState,
     voiceActive,
+    isRecordingFallback,
     speakerEnabled,
     setSpeakerEnabled,
     liveTranscript,
@@ -325,6 +335,59 @@ export function useVoiceSession() {
     startVoiceSession,
     stopSession,
     interruptAndListen,
+    toggleRecordFallback: async () => {
+      unlockMobileTTS();
+      if (isRecordingFallback && mediaRecorderRef.current) {
+        mediaRecorderRef.current.stop();
+        setIsRecordingFallback(false);
+        return;
+      }
+      const stream = mic.stream ?? (await mic.requestMicrophone());
+      if (!stream || typeof MediaRecorder === "undefined") {
+        setOrbState("error");
+        return;
+      }
+      audioChunksRef.current = [];
+      const rec = new MediaRecorder(stream);
+      rec.ondataavailable = (ev) => {
+        if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+      rec.onstop = async () => {
+        setOrbState("thinking");
+        const blob = new Blob(audioChunksRef.current, { type: rec.mimeType || "audio/webm" });
+        const form = new FormData();
+        form.append("audio", blob, "voice.webm");
+        try {
+          const res = await fetch("/api/ai/transcribe", { method: "POST", body: form });
+          const data = await res.json();
+          if (data.supported && data.text) {
+            setLiveTranscript(data.text);
+            void sendMessage(data.text, {
+              onCompleteText: (reply) => {
+                if (speakerEnabled && reply) {
+                  isSpeakingRef.current = true;
+                  speakText(reply, language, () => setOrbState("speaking"), () => {
+                    isSpeakingRef.current = false;
+                    setOrbState("idle");
+                  });
+                }
+              },
+            });
+          } else {
+            setLiveTranscript(
+              data.message || "Tap any quick chip or type below — Sonu AI will speak aloud."
+            );
+            setOrbState("idle");
+          }
+        } catch {
+          setOrbState("error");
+        }
+      };
+      mediaRecorderRef.current = rec;
+      rec.start();
+      setIsRecordingFallback(true);
+      setOrbState("listening");
+    },
     sendTextFallback: (text: string) => {
       unlockMobileTTS();
       return sendMessage(text, {

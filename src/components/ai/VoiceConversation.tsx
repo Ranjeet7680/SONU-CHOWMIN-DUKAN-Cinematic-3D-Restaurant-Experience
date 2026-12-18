@@ -28,6 +28,7 @@ export function VoiceConversation() {
     audioLevel,
     orbState,
     voiceActive,
+    isRecordingFallback,
     speakerEnabled,
     setSpeakerEnabled,
     liveTranscript,
@@ -37,6 +38,7 @@ export function VoiceConversation() {
     startVoiceSession,
     stopSession,
     interruptAndListen,
+    toggleRecordFallback,
     sendTextFallback,
   } = useVoiceSession();
 
@@ -109,12 +111,30 @@ export function VoiceConversation() {
       <div className="mx-auto my-auto flex w-full max-w-3xl flex-col items-center justify-center gap-4 py-4">
         <button
           type="button"
-          onClick={interruptAndListen}
+          onClick={
+            !sttSupported && sessionMode === "live"
+              ? () => void toggleRecordFallback()
+              : interruptAndListen
+          }
           aria-label={voiceActive ? "Tap orb to interrupt and listen" : "Tap orb to start voice"}
           className="rounded-full transition active:scale-95 focus-visible:outline-2 focus-visible:outline-[#FFD166]"
         >
           <AudioVisualizer orbState={orbState} audioLevel={audioLevel} size="lg" />
         </button>
+
+        {!sttSupported && sessionMode === "live" && (
+          <button
+            type="button"
+            onClick={() => void toggleRecordFallback()}
+            className={`border px-4 py-2 text-xs font-semibold uppercase tracking-wider ${
+              isRecordingFallback
+                ? "border-[#D93824] bg-[#D93824] text-white"
+                : "border-[#D4AF37]/50 bg-[#0B121D] text-[#FFD166]"
+            }`}
+          >
+            {isRecordingFallback ? "Stop & Send Recording" : "Record Voice Message"}
+          </button>
+        )}
 
         <p className="max-w-md text-center text-[11px] uppercase tracking-[0.18em] text-[#A5A5A5] sm:text-xs">
           {statusLabel}
