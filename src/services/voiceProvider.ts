@@ -61,30 +61,112 @@ export function isBrowserTTSSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
+/**
+ * Must be called synchronously inside a user tap handler on iOS Safari & Android Chrome
+ * so subsequent async speechSynthesis calls are permitted by the browser autoplay policy.
+ */
+export function unlockMobileTTS(): void {
+  if (!isBrowserTTSSupported()) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    u.rate = 2;
+    window.speechSynthesis.speak(u);
+  } catch {
+    // Ignore unlock failures
+  }
+}
+
+function pickBestVoice(targetLang: string): SpeechSynthesisVoice | null {
+  if (!isBrowserTTSSupported()) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || voices.length === 0) return null;
+
+  const langPrefix = targetLang.split("-")[0].toLowerCase();
+  return (
+    voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+    voices.find((v) => v.lang.toLowerCase().startsWith(langPrefix)) ||
+    voices.find((v) => v.lang.toLowerCase() === "en-in") ||
+    voices.find((v) => v.lang.toLowerCase() === "hi-in") ||
+    voices[0] ||
+    null
+  );
+}
+
+let ttsWatchdogTimer: number | null = null;
+
 export function speakText(
   text: string,
   lang: SupportedLanguage,
   onStart?: () => void,
   onEnd?: () => void
 ): boolean {
-  if (!isBrowserTTSSupported()) return false;
+  if (!isBrowserTTSSupported()) {
+    onEnd?.();
+    return false;
+  }
   try {
+    if (ttsWatchdogTimer) {
+      window.clearTimeout(ttsWatchdogTimer);
+      ttsWatchdogTimer = null;
+    }
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = getBcp47ForLanguage(lang);
-    utterance.rate = 1.0;
+
+    const clean = text.replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
+    if (!clean) {
+      onEnd?.();
+      return false;
+    }
+
+    const targetBcp = getBcp47ForLanguage(lang);
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.lang = targetBcp;
+    const voice = pickBestVoice(targetBcp);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    }
+    utterance.rate = 1.02;
     utterance.pitch = 1.0;
+
+    let finished = false;
+    const finishOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (ttsWatchdogTimer) {
+        window.clearTimeout(ttsWatchdogTimer);
+        ttsWatchdogTimer = null;
+      }
+      onEnd?.();
+    };
+
     utterance.onstart = () => onStart?.();
-    utterance.onend = () => onEnd?.();
-    utterance.onerror = () => onEnd?.();
+    utterance.onend = finishOnce;
+    utterance.onerror = finishOnce;
+
+    onStart?.();
     window.speechSynthesis.speak(utterance);
+
+    // Watchdog prevents mobile browsers from hanging in speaking state if onend doesn't fire
+    const estimatedMs = Math.min(18000, Math.max(3500, clean.length * 85));
+    ttsWatchdogTimer = window.setTimeout(finishOnce, estimatedMs);
     return true;
   } catch {
+    onEnd?.();
     return false;
   }
 }
 
 export function stopSpeaking(): void {
+  if (ttsWatchdogTimer) {
+    window.clearTimeout(ttsWatchdogTimer);
+    ttsWatchdogTimer = null;
+  }
   if (!isBrowserTTSSupported()) return;
-  window.speechSynthesis.cancel();
+  try {
+    window.speechSynthesis.cancel();
+  } catch {
+    // Ignore
+  }
 }

@@ -10,17 +10,20 @@ import {
   isBrowserSpeechRecognitionSupported,
   speakText,
   stopSpeaking,
+  unlockMobileTTS,
 } from "@/services/voiceProvider";
 
 interface SpeechRecognitionInstance {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  maxAlternatives?: number;
   onresult: ((event: SpeechRecognitionEventLike) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
+  abort?: () => void;
 }
 
 interface SpeechRecognitionEventLike {
@@ -46,9 +49,12 @@ export function useVoiceSession() {
   const [liveTranscript, setLiveTranscript] = useState("");
   const [sttSupported, setSttSupported] = useState(true);
   const [sessionMode, setSessionMode] = useState<"demo" | "live">("demo");
+  const [voiceActive, setVoiceActive] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const activeRef = useRef(false);
+  const isSpeakingRef = useRef(false);
+  const lastSpokenRef = useRef<{ text: string; time: number }>({ text: "", time: 0 });
   const inactivityTimerRef = useRef<number | null>(null);
 
   const resetInactivityTimeout = useCallback(() => {
@@ -57,16 +63,24 @@ export function useVoiceSession() {
     }
     inactivityTimerRef.current = window.setTimeout(() => {
       stopSpeaking();
-      recognitionRef.current?.stop();
+      try {
+        recognitionRef.current?.abort?.();
+      } catch {
+        // Ignore
+      }
       mic.stopMicrophone();
+      setVoiceActive(false);
       closeVoice();
-    }, 5 * 60 * 1000); // 5-minute automatic session timeout
+    }, 5 * 60 * 1000);
   }, [closeVoice, mic]);
 
   const stopSession = useCallback(() => {
     activeRef.current = false;
+    isSpeakingRef.current = false;
+    setVoiceActive(false);
     stopSpeaking();
     try {
+      recognitionRef.current?.abort?.();
       recognitionRef.current?.stop();
     } catch {
       // Ignore already-stopped recognition
@@ -81,8 +95,8 @@ export function useVoiceSession() {
     setOrbState("idle");
   }, [mic, setOrbState]);
 
-  const startRecognitionLoop = useCallback(() => {
-    if (!activeRef.current) return;
+  const startRecognitionTurn = useCallback(() => {
+    if (!activeRef.current || isSpeakingRef.current) return;
     if (!isBrowserSpeechRecognitionSupported()) {
       setSttSupported(false);
       return;
@@ -96,20 +110,29 @@ export function useVoiceSession() {
     if (!Rec) return;
 
     try {
-      recognitionRef.current?.stop();
+      recognitionRef.current?.abort?.();
     } catch {
       // Ignore
     }
 
+    const isMobileDevice =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 1024 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+
     const rec = new Rec();
     rec.lang = getBcp47ForLanguage(language);
-    rec.continuous = true;
+    // Single-turn continuous loop on mobile prevents Android/iOS SpeechRecognition buffer bugs
+    rec.continuous = !isMobileDevice;
     rec.interimResults = true;
+    rec.maxAlternatives = 1;
 
     rec.onresult = (event) => {
       resetInactivityTimeout();
-      // User interruption: immediately halt AI speech if user begins speaking
-      stopSpeaking();
+      // Interrupt AI speech immediately if user starts talking
+      if (isSpeakingRef.current) {
+        isSpeakingRef.current = false;
+        stopSpeaking();
+      }
 
       let interim = "";
       let finalText = "";
@@ -127,23 +150,50 @@ export function useVoiceSession() {
         setOrbState("listening");
       }
 
-      if (finalText.trim()) {
-        const spoken = finalText.trim();
-        setLiveTranscript(spoken);
-        void sendMessage(spoken, {
+      const trimmed = finalText.trim();
+      if (trimmed) {
+        const now = Date.now();
+        // Deduplicate rapid repeated final events emitted by Android Chrome
+        if (
+          trimmed === lastSpokenRef.current.text &&
+          now - lastSpokenRef.current.time < 1800
+        ) {
+          return;
+        }
+        lastSpokenRef.current = { text: trimmed, time: now };
+        setLiveTranscript(trimmed);
+
+        // Pause recognition while AI speaks on mobile to prevent speaker echo feedback
+        if (isMobileDevice) {
+          try {
+            rec.stop();
+          } catch {
+            // Ignore
+          }
+        }
+
+        void sendMessage(trimmed, {
           onCompleteText: (reply) => {
             if (!activeRef.current) return;
             if (speakerEnabled && reply) {
+              isSpeakingRef.current = true;
               speakText(
                 reply,
                 language,
                 () => setOrbState("speaking"),
                 () => {
-                  if (activeRef.current) setOrbState("listening");
+                  isSpeakingRef.current = false;
+                  if (activeRef.current) {
+                    setOrbState("listening");
+                    window.setTimeout(() => startRecognitionTurn(), 180);
+                  }
                 }
               );
             } else {
               setOrbState("listening");
+              if (isMobileDevice) {
+                window.setTimeout(() => startRecognitionTurn(), 200);
+              }
             }
           },
         });
@@ -153,16 +203,19 @@ export function useVoiceSession() {
     rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         setOrbState("error");
+      } else if (e.error === "audio-capture") {
+        // Release conflicting MediaStream on iOS Safari so SpeechRecognition can own the mic
+        mic.stopMicrophone();
       }
     };
 
     rec.onend = () => {
-      if (activeRef.current && !mic.muted) {
-        try {
-          rec.start();
-        } catch {
-          // Avoid rapid restart exceptions
-        }
+      if (activeRef.current && !mic.muted && !isSpeakingRef.current) {
+        window.setTimeout(() => {
+          if (activeRef.current && !mic.muted && !isSpeakingRef.current) {
+            startRecognitionTurn();
+          }
+        }, 260);
       }
     };
 
@@ -171,11 +224,11 @@ export function useVoiceSession() {
       rec.start();
       setOrbState("listening");
     } catch {
-      setOrbState("error");
+      // Ignore if already started
     }
   }, [
     language,
-    mic.muted,
+    mic,
     resetInactivityTimeout,
     sendMessage,
     setOrbState,
@@ -183,8 +236,28 @@ export function useVoiceSession() {
   ]);
 
   const startVoiceSession = useCallback(async () => {
+    // Synchronous TTS unlock inside user click gesture for iOS Safari & Android Chrome
+    unlockMobileTTS();
+
     activeRef.current = true;
+    setVoiceActive(true);
     resetInactivityTimeout();
+
+    const supported = isBrowserSpeechRecognitionSupported();
+    setSttSupported(supported);
+
+    const isIOS =
+      typeof navigator !== "undefined" &&
+      /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    // On iOS Safari, SpeechRecognition owns the mic directly; avoid conflicting getUserMedia stream
+    if (!isIOS) {
+      const media = await mic.requestMicrophone();
+      if (!media && !supported) {
+        setOrbState("error");
+        return;
+      }
+    }
 
     // Check backend realtime capability cleanly
     try {
@@ -197,24 +270,40 @@ export function useVoiceSession() {
       setSessionMode("demo");
     }
 
-    const media = await mic.requestMicrophone();
-    if (!media) {
-      setOrbState("error");
+    if (supported) {
+      startRecognitionTurn();
+    } else {
+      setOrbState("idle");
+    }
+  }, [mic, resetInactivityTimeout, setOrbState, startRecognitionTurn]);
+
+  const interruptAndListen = useCallback(() => {
+    unlockMobileTTS();
+    isSpeakingRef.current = false;
+    stopSpeaking();
+    if (!activeRef.current) {
+      void startVoiceSession();
       return;
     }
-
-    setSttSupported(isBrowserSpeechRecognitionSupported());
-    startRecognitionLoop();
-  }, [mic, resetInactivityTimeout, setOrbState, startRecognitionLoop]);
+    setOrbState("listening");
+    startRecognitionTurn();
+  }, [setOrbState, startRecognitionTurn, startVoiceSession]);
 
   useEffect(() => {
     if (mic.muted) {
       setOrbState("muted");
+      isSpeakingRef.current = false;
       stopSpeaking();
-    } else if (isVoiceOpen && mic.permission === "granted") {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // Ignore
+      }
+    } else if (isVoiceOpen && activeRef.current) {
       setOrbState("listening");
+      startRecognitionTurn();
     }
-  }, [mic.muted, mic.permission, isVoiceOpen, setOrbState]);
+  }, [mic.muted, isVoiceOpen, setOrbState, startRecognitionTurn]);
 
   useEffect(() => {
     if (!isVoiceOpen) {
@@ -226,6 +315,7 @@ export function useVoiceSession() {
     mic,
     audioLevel,
     orbState,
+    voiceActive,
     speakerEnabled,
     setSpeakerEnabled,
     liveTranscript,
@@ -234,18 +324,25 @@ export function useVoiceSession() {
     messages,
     startVoiceSession,
     stopSession,
-    sendTextFallback: (text: string) =>
-      sendMessage(text, {
+    interruptAndListen,
+    sendTextFallback: (text: string) => {
+      unlockMobileTTS();
+      return sendMessage(text, {
         onCompleteText: (reply) => {
           if (speakerEnabled && reply) {
+            isSpeakingRef.current = true;
             speakText(
               reply,
               language,
               () => setOrbState("speaking"),
-              () => setOrbState("listening")
+              () => {
+                isSpeakingRef.current = false;
+                setOrbState(activeRef.current ? "listening" : "idle");
+              }
             );
           }
         },
-      }),
+      });
+    },
   };
 }
