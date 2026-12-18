@@ -19,7 +19,7 @@ export function MobileCheckoutBar() {
   if (count === 0) return null;
 
   return (
-    <div className="fixed right-3 bottom-16 left-3 z-30 flex items-center justify-between border border-[#D4AF37]/60 bg-[#061426]/95 px-4 py-3 shadow-[0_12px_36px_rgba(0,0,0,0.8)] backdrop-blur-md lg:hidden">
+    <div className="fixed right-3 bottom-[calc(3.9rem+env(safe-area-inset-bottom))] left-3 z-30 flex items-center justify-between border border-[#D4AF37]/60 bg-[#080B10]/95 px-4 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md lg:hidden">
       <button
         type="button"
         onClick={openCart}

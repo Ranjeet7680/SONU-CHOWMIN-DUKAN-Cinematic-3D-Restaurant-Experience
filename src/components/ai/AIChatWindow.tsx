@@ -92,8 +92,8 @@ export function AIChatWindow() {
       aria-label="Sonu AI Text Chat"
       className={`fixed z-50 flex flex-col border border-[#D4AF37]/40 shadow-2xl transition-all ${
         isFullscreen
-          ? "inset-3 sm:inset-6"
-          : "right-3 bottom-3 left-3 h-[80vh] sm:right-6 sm:bottom-6 sm:left-auto sm:h-[620px] sm:w-[440px]"
+          ? "inset-2 sm:inset-6"
+          : "right-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] left-2 h-[84dvh] sm:right-6 sm:bottom-6 sm:left-auto sm:h-[620px] sm:w-[440px]"
       } ${light ? "bg-[#FAF6EE] text-[#061426]" : "bg-[#061426] text-[#FFF5DF]"}`}
     >
       {/* Top Header */}
@@ -250,7 +250,7 @@ export function AIChatWindow() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask in Hinglish, Hindi, English..."
               aria-label="Message Sonu AI"
-              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-sm focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-base focus:outline-none sm:text-sm"
             />
 
             {isStreaming ? (

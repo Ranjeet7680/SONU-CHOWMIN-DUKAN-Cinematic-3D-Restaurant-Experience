@@ -25,7 +25,7 @@ export function FoodShowcase() {
   const perf = useDevicePerformance();
   const containerRef = useRef<HTMLElement>(null);
   const dishCardRef = useRef<HTMLDivElement>(null);
-  const touchStartX = useRef<number | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const inView = useInViewport(containerRef, "320px 0px");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -110,17 +110,22 @@ export function FoodShowcase() {
       <div
         className={`${
           perf.isMobile || perf.reducedMotion
-            ? "relative min-h-[100svh] py-20"
-            : "sticky top-0 h-[100svh]"
-        } flex w-full flex-col justify-between overflow-hidden border-y border-[#D4AF37]/15 bg-[radial-gradient(circle_at_center,#061426_0%,#03070D_75%)] px-5 pt-24 pb-10 sm:px-8`}
+            ? "relative min-h-[100svh] py-18 pb-20"
+            : "sticky top-0 h-[100svh] pt-24 pb-10"
+        } touch-pan-y flex w-full flex-col justify-between overflow-hidden border-y border-[#D4AF37]/15 bg-[radial-gradient(circle_at_center,#061426_0%,#03070D_75%)] px-4 sm:px-8`}
         onTouchStart={(e) => {
-          touchStartX.current = e.touches[0].clientX;
+          touchStartRef.current = {
+            x: e.touches[0].clientX,
+            y: e.touches[0].clientY,
+          };
         }}
         onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchStartX.current;
-          touchStartX.current = null;
-          if (Math.abs(dx) > 45) {
+          if (!touchStartRef.current) return;
+          const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+          const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+          touchStartRef.current = null;
+          // Only trigger dish switch for clear horizontal swipes, never vertical scroll
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
             switchToDish(dx < 0 ? activeIndex + 1 : activeIndex - 1);
           }
         }}
@@ -178,8 +183,8 @@ export function FoodShowcase() {
               </Canvas>
             ) : (
               <div className="relative flex h-full w-full items-center justify-center">
-                {/* Ambient golden & steam WebGL atmosphere behind photorealistic dish */}
-                {perf.webglSupported && !perf.reducedMotion && inView && (
+                {/* Ambient golden & steam WebGL atmosphere on capable desktop GPUs */}
+                {perf.webglSupported && !perf.isMobile && !perf.reducedMotion && inView && (
                   <div className="pointer-events-none absolute inset-0">
                     <Canvas
                       dpr={perf.dpr}
@@ -241,26 +246,36 @@ export function FoodShowcase() {
               </button>
             )}
 
-            {/* Mobile Swipe Prev / Next Controls */}
-            <div className="absolute right-0 bottom-2 left-0 flex items-center justify-between px-1 lg:hidden">
+            {/* Mobile Swipe Prev / Next Controls & 12-Dot Indicator */}
+            <div className="absolute right-0 bottom-1 left-0 flex items-center justify-between px-1 lg:hidden">
               <button
                 type="button"
                 aria-label="Previous dish"
                 disabled={activeIndex === 0}
                 onClick={() => switchToDish(activeIndex - 1)}
-                className="flex h-10 w-10 items-center justify-center border border-[#D4AF37]/40 bg-[#03070D]/80 text-[#FFD166] disabled:opacity-30"
+                className="flex h-11 w-11 items-center justify-center border border-[#D4AF37]/40 bg-[#080B10]/85 text-[#FFD166] active:scale-95 disabled:opacity-30"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
-              <span className="text-[11px] uppercase tracking-widest text-[#B8BDC7]">
-                Swipe or tap arrows
-              </span>
+              <div className="flex items-center gap-1.5" aria-label="Dish position indicator">
+                {MENU_ITEMS.map((m, idx) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-label={`Select ${m.name}`}
+                    onClick={() => switchToDish(idx)}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === activeIndex ? "w-5 bg-[#FFD166]" : "w-1.5 bg-[#D4AF37]/35"
+                    }`}
+                  />
+                ))}
+              </div>
               <button
                 type="button"
                 aria-label="Next dish"
                 disabled={activeIndex === MENU_ITEMS.length - 1}
                 onClick={() => switchToDish(activeIndex + 1)}
-                className="flex h-10 w-10 items-center justify-center border border-[#D4AF37]/40 bg-[#03070D]/80 text-[#FFD166] disabled:opacity-30"
+                className="flex h-11 w-11 items-center justify-center border border-[#D4AF37]/40 bg-[#080B10]/85 text-[#FFD166] active:scale-95 disabled:opacity-30"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

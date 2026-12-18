@@ -38,11 +38,19 @@ export function FloatingAIOrb() {
       ? `Your cart currently contains ${cartCount} ${cartCount === 1 ? "item" : "items"}. Ready for WhatsApp?`
       : "Looking for something delicious under ₹100?";
 
+  // Lift orb above MobileCheckoutBar when cart has items so buttons never collide on mobile
+  const mobileBottomClass =
+    cartCount > 0
+      ? "bottom-[calc(8.75rem+env(safe-area-inset-bottom))]"
+      : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))]";
+
   return (
-    <div className="fixed right-4 bottom-20 z-40 flex flex-col items-end gap-2.5 lg:right-6 lg:bottom-6">
+    <div
+      className={`fixed right-3 z-40 flex flex-col items-end gap-2 lg:right-6 lg:bottom-6 ${mobileBottomClass}`}
+    >
       {/* Subtle Dot-style proactive pill (dismissable & disableable) */}
       {proactiveVisible && !expanded && (
-        <div className="flex max-w-xs items-center gap-2 border border-[#D4AF37]/40 bg-[#061426]/95 px-3.5 py-2 text-xs text-[#FFF5DF] shadow-xl backdrop-blur-md">
+        <div className="flex max-w-[240px] items-center gap-2 border border-[#D4AF37]/40 bg-[#080B10]/95 px-3 py-2 text-xs text-[#FFF5E1] shadow-xl backdrop-blur-md sm:max-w-xs">
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#FFD166]" />
           <button
             type="button"
@@ -58,7 +66,7 @@ export function FloatingAIOrb() {
               setProactiveVisible(false);
               setProactiveEnabled(false);
             }}
-            className="p-0.5 text-[#B8BDC7] hover:text-white"
+            className="p-1 text-[#A5A5A5] hover:text-white"
           >
             <X className="h-3 w-3" />
           </button>
@@ -67,16 +75,16 @@ export function FloatingAIOrb() {
 
       {/* Expanded Mini Companion Card */}
       {expanded && (
-        <div className="w-72 border border-[#D4AF37]/45 bg-[#061426]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.8)] backdrop-blur-md">
+        <div className="w-[min(18rem,calc(100vw-1.5rem))] border border-[#D4AF37]/45 bg-[#080B10]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.85)] backdrop-blur-md">
           <div className="flex items-start justify-between">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#D4AF37]">
                 Your Personal Food Companion
               </p>
-              <h3 className="mt-1 font-display text-lg font-bold text-[#FFF5DF]">
+              <h3 className="mt-1 font-display text-lg font-bold text-[#FFF5E1]">
                 Hi, I&apos;m Sonu AI
               </h3>
-              <p className="text-xs text-[#B8BDC7]">
+              <p className="text-xs text-[#A5A5A5]">
                 Ask me anything about our food.
               </p>
             </div>
@@ -84,7 +92,7 @@ export function FloatingAIOrb() {
               type="button"
               aria-label="Minimize Sonu AI card"
               onClick={() => setExpanded(false)}
-              className="p-1 text-[#B8BDC7] hover:text-white"
+              className="p-1 text-[#A5A5A5] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -94,30 +102,30 @@ export function FloatingAIOrb() {
             <button
               type="button"
               onClick={openChat}
-              className="inline-flex items-center justify-center gap-1.5 border border-[#D4AF37] bg-[#D4AF37] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#03070D]"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-[#D4AF37] bg-[#D4AF37] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#080B10]"
             >
               <MessageSquare className="h-3.5 w-3.5" />
-              <span>Chat with AI</span>
+              <span>Chat</span>
             </button>
 
             <button
               type="button"
               onClick={openVoice}
-              className="inline-flex items-center justify-center gap-1.5 border border-[#D4AF37]/50 bg-[#03070D] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#FFD166] hover:border-[#FFD166]"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 border border-[#D4AF37]/50 bg-[#0B121D] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[#FFD166] hover:border-[#FFD166]"
             >
               <Mic className="h-3.5 w-3.5" />
-              <span>Talk to AI</span>
+              <span>Talk</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* Floating 3D Liquid Gold Orb Trigger */}
+      {/* Floating 3D Liquid Gold Orb Trigger (compact on mobile, larger on desktop) */}
       <button
         type="button"
         aria-label="Open Sonu AI Food Companion"
         onClick={() => setExpanded((v) => !v)}
-        className="group relative flex h-20 w-20 items-center justify-center rounded-full border border-[#D4AF37]/50 bg-[#061426]/90 shadow-[0_10px_35px_rgba(212,175,55,0.28)] backdrop-blur-md transition hover:scale-105 hover:border-[#FFD166]"
+        className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-[#D4AF37]/55 bg-[#080B10]/90 shadow-[0_10px_30px_rgba(212,175,55,0.3)] backdrop-blur-md transition active:scale-95 hover:scale-105 hover:border-[#FFD166] lg:h-20 lg:w-20"
       >
         <AudioVisualizer orbState={orbState} size="sm" />
         <span className="sr-only">Sonu AI</span>

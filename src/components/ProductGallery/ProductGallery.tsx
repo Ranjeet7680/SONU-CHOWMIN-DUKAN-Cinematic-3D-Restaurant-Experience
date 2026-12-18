@@ -146,12 +146,12 @@ export function ProductGallery() {
               {/* Mobile: 1 per row horizontal swipe | Tablet: 2 cols | Desktop: 3 cols */}
               <div
                 ref={swipeRef}
-                className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3 lg:gap-7"
+                className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3 lg:gap-7"
               >
                 {filteredItems.map((item, idx) => (
                   <div
                     key={item.id}
-                    className="w-[88vw] shrink-0 snap-center md:w-auto"
+                    className="w-[84vw] shrink-0 snap-center sm:w-[75vw] md:w-auto"
                   >
                     <ProductCard item={item} index={idx} />
                   </div>

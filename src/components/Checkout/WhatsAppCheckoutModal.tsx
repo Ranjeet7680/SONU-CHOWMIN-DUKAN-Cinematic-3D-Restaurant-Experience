@@ -115,7 +115,7 @@ export function WhatsAppCheckoutModal() {
       aria-labelledby="whatsapp-checkout-title"
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md"
     >
-      <div className="relative my-auto w-full max-w-4xl border border-[#D4AF37]/35 bg-[#061426] shadow-2xl">
+      <div className="relative my-auto max-h-[92dvh] w-full max-w-4xl overflow-y-auto border border-[#D4AF37]/35 bg-[#061426] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#D4AF37]/20 px-6 py-5">
           <div>
@@ -175,7 +175,7 @@ export function WhatsAppCheckoutModal() {
                   type="text"
                   placeholder="e.g. Ranjeet Kumar"
                   {...register("fullName")}
-                  className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-sm text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none"
+                  className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-base text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none sm:text-sm"
                 />
                 {errors.fullName && (
                   <p className="mt-1 text-xs text-rose-400">{errors.fullName.message}</p>
@@ -196,7 +196,7 @@ export function WhatsAppCheckoutModal() {
                   maxLength={10}
                   placeholder="10-digit WhatsApp / mobile number"
                   {...register("mobileNumber")}
-                  className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-sm text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none"
+                  className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-base text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none sm:text-sm"
                 />
                 {errors.mobileNumber && (
                   <p className="mt-1 text-xs text-rose-400">{errors.mobileNumber.message}</p>
@@ -261,7 +261,7 @@ export function WhatsAppCheckoutModal() {
                     type="text"
                     placeholder="e.g. 6:30 PM"
                     {...register("preferredPickupTime")}
-                    className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-sm text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-base text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none sm:text-sm"
                   />
                 </div>
               ) : (
@@ -277,7 +277,7 @@ export function WhatsAppCheckoutModal() {
                     rows={2}
                     placeholder="House / Street / Landmark near Digwadih, Jealgora..."
                     {...register("deliveryAddress")}
-                    className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-sm text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none"
+                    className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-base text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none sm:text-sm"
                   />
                   {errors.deliveryAddress && (
                     <p className="mt-1 text-xs text-rose-400">
@@ -299,7 +299,7 @@ export function WhatsAppCheckoutModal() {
                   rows={2}
                   placeholder="Extra spicy, less oil, no onion, etc."
                   {...register("specialInstructions")}
-                  className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-sm text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none"
+                  className="mt-1.5 w-full border border-[#D4AF37]/30 bg-[#03070D] px-3.5 py-2.5 text-base text-[#FFF5DF] placeholder:text-[#B8BDC7]/40 focus:border-[#FFD166] focus:outline-none sm:text-sm"
                 />
               </div>
             </div>

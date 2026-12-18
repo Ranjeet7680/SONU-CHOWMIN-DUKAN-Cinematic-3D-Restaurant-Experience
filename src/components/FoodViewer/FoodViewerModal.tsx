@@ -276,7 +276,7 @@ export function FoodViewerModal() {
       </button>
 
       {/* Left: Reusable Single WebGL 360° Canvas / Studio Photo Comparison */}
-      <div className="relative flex-1 bg-[radial-gradient(circle_at_center,#111927_0%,#080B10_75%)]">
+      <div className="relative h-[44svh] w-full shrink-0 bg-[radial-gradient(circle_at_center,#111927_0%,#080B10_75%)] lg:h-auto lg:flex-1">
         <div className="pointer-events-none absolute top-5 left-5 z-20">
           <span className="inline-flex items-center gap-2 border border-[#D4AF37]/30 bg-[#080B10]/85 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-[#FFD166]">
             <RotateCw className="h-3.5 w-3.5" />
@@ -414,8 +414,8 @@ export function FoodViewerModal() {
         </div>
       </div>
 
-      {/* Right: Product Info & Ordering Controls (extra bottom padding clears floating host badges) */}
-      <aside className="flex w-full flex-col justify-between border-t border-[#D4AF37]/25 bg-[#0B121D] px-6 pt-6 pb-16 sm:px-8 sm:pt-8 lg:w-[420px] lg:border-t-0 lg:border-l">
+      {/* Right: Product Info & Ordering Controls */}
+      <aside className="flex flex-1 flex-col justify-between overflow-y-auto border-t border-[#D4AF37]/25 bg-[#0B121D] px-5 pt-5 pb-8 sm:px-8 sm:pt-8 lg:w-[420px] lg:flex-none lg:border-t-0 lg:border-l lg:pb-16">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">
             {item.categoryLabel}

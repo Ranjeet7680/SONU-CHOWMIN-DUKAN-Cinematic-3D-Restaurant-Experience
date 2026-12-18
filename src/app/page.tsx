@@ -74,12 +74,13 @@ export default function HomePage() {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    // Preserve native iOS/Android momentum scrolling on touch devices
+    if (prefersReduced || !finePointer) return;
 
     const lenis = new Lenis({
       duration: 1.15,
       smoothWheel: true,
-      touchMultiplier: 1.25,
     });
 
     lenis.on("scroll", ScrollTrigger.update);

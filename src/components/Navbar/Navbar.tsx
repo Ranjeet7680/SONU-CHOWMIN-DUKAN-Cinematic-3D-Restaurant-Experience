@@ -170,10 +170,10 @@ export function Navbar() {
         </nav>
       </header>
 
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation with iOS Safe Area */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#D4AF37]/25 bg-[#03070D]/95 backdrop-blur-md lg:hidden"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#D4AF37]/25 bg-[#080B10]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         <div className="grid grid-cols-4 divide-x divide-[#D4AF37]/15">
           <button

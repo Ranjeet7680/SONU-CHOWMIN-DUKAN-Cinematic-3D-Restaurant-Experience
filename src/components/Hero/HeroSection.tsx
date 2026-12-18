@@ -85,7 +85,7 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
       id="home"
       ref={sectionRef}
       onPointerMove={handlePointerMove}
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#080B10] pt-20 pb-16 sm:pt-22 sm:pb-8"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#080B10] pt-18 pb-20 sm:pt-22 sm:pb-8"
     >
       {/* Photorealistic Kitchen Hero Centerpiece (default) */}
       {!interactive3D && (
@@ -217,28 +217,28 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
             </button>
           )}
 
-          <div className="inline-flex items-center gap-2 text-xs tracking-wider text-[#A5A5A5]">
+          <div className="hidden items-center gap-2 text-xs tracking-wider text-[#A5A5A5] sm:inline-flex">
             <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
             <span>Digwadih 10 No., Dhanbad • {RESTAURANT.hoursDisplay}</span>
           </div>
         </div>
       </div>
 
-      {!interactive3D && <div className="min-h-[180px] flex-1 sm:min-h-[250px]" />}
+      {!interactive3D && <div className="min-h-[130px] flex-1 sm:min-h-[250px]" />}
 
       {/* Bottom Hero Typography & CTAs */}
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:px-8 lg:flex-row lg:items-end lg:pr-28">
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-4 px-5 sm:gap-5 sm:px-8 lg:flex-row lg:items-end lg:pr-28">
         <div className="max-w-2xl">
           <motion.p
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.15 }}
-            className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#D4AF37]"
+            className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#D4AF37] sm:text-[11px] sm:tracking-[0.32em]"
           >
             DESI TASTE. LEGENDARY FLAVOUR.
           </motion.p>
 
-          <h1 className="mt-2 font-display text-[36px] leading-[1.03] font-bold tracking-tight text-[#FFF5E1] sm:text-[52px] lg:text-[64px]">
+          <h1 className="mt-1.5 font-display text-[30px] leading-[1.05] font-bold tracking-tight text-[#FFF5E1] sm:mt-2 sm:text-[52px] lg:text-[64px]">
             <span className="block">
               {Array.from(HEADLINE_LINE_1).map((ch, idx) => (
                 <motion.span
@@ -291,26 +291,26 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.95 }}
-          className="flex flex-col items-start gap-3 lg:items-end"
+          className="flex w-full flex-col items-start gap-3 sm:w-auto lg:items-end"
         >
-          <div className="flex flex-wrap items-center gap-3.5">
+          <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3.5">
             <button
               type="button"
               data-cursor="order"
               onClick={scrollToMenu}
-              className="inline-flex items-center gap-2.5 border border-[#D4AF37] bg-[#D4AF37] px-6 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#080B10] transition hover:scale-[1.03] hover:bg-[#FFD166]"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#D4AF37] bg-[#D4AF37] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#080B10] transition active:scale-[0.98] hover:scale-[1.03] hover:bg-[#FFD166] sm:px-6 sm:text-xs sm:tracking-[0.2em]"
             >
               <span>Explore Menu</span>
-              <ArrowDownRight className="h-4 w-4" />
+              <ArrowDownRight className="h-4 w-4 shrink-0" />
             </button>
 
             <button
               type="button"
               data-cursor="order"
               onClick={handleOrderNow}
-              className="inline-flex items-center gap-2.5 border border-[#D93824] bg-[#D93824] px-6 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#FFF5E1] transition hover:scale-[1.03] hover:brightness-110"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 border border-[#D93824] bg-[#D93824] px-4 py-3 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FFF5E1] transition active:scale-[0.98] hover:scale-[1.03] hover:brightness-110 sm:px-6 sm:text-xs sm:tracking-[0.2em]"
             >
-              <ShoppingBag className="h-4 w-4" />
+              <ShoppingBag className="h-4 w-4 shrink-0" />
               <span>Order Now</span>
             </button>
           </div>
