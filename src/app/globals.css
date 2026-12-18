@@ -1,45 +1,47 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg-deep: #03070D;
-  --color-bg-navy: #061426;
-  --color-bg-surface: #0C1C32;
+  --color-bg-deep: #080B10;
+  --color-bg-navy: #0B121D;
+  --color-bg-surface: #111927;
   --color-gold: #D4AF37;
   --color-gold-bright: #FFD166;
+  --color-chilli: #D93824;
   --color-orange-warm: #FF8214;
-  --color-cream: #FFF5DF;
-  --color-muted: #B8BDC7;
+  --color-cream: #FFF5E1;
+  --color-muted: #A5A5A5;
   --color-whatsapp: #25D366;
 
-  --font-display: var(--font-bodoni), var(--font-playfair), Georgia, serif;
-  --font-serif: var(--font-cormorant), var(--font-playfair), Georgia, serif;
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-script: var(--font-script), cursive;
 }
 
 :root {
   color-scheme: dark;
-  --bg-deep: #03070D;
-  --bg-navy: #061426;
-  --bg-surface: #0C1C32;
+  --bg-deep: #080B10;
+  --bg-navy: #0B121D;
+  --bg-surface: #111927;
   --gold: #D4AF37;
   --gold-bright: #FFD166;
+  --chilli: #D93824;
   --orange-warm: #FF8214;
-  --cream: #FFF5DF;
-  --muted: #B8BDC7;
+  --cream: #FFF5E1;
+  --muted: #A5A5A5;
   --whatsapp: #25D366;
 }
 
 html {
-  background-color: #03070D;
-  color: #FFF5DF;
+  background-color: #080B10;
+  color: #FFF5E1;
   scroll-behavior: smooth;
 }
 
 body {
-  background-color: #03070D;
-  color: #FFF5DF;
-  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+  background-color: #080B10;
+  color: #FFF5E1;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -51,7 +53,7 @@ body {
   inset: 0;
   pointer-events: none;
   z-index: 45;
-  opacity: 0.032;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -61,7 +63,7 @@ body {
     110deg,
     #D4AF37 0%,
     #FFD166 38%,
-    #FFF5DF 50%,
+    #FFF5E1 50%,
     #FFD166 62%,
     #D4AF37 100%
   );
@@ -87,7 +89,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #03070D;
+  background: #080B10;
 }
 
 ::-webkit-scrollbar-thumb {

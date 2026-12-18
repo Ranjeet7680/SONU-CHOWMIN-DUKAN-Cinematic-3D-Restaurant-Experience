@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import * as THREE from "three";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
-import { SteamParticles } from "@/scenes/shared/SteamParticles";
-import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 import { LoadingMessages } from "@/components/CinematicLoader/LoadingMessages";
 import { WarningIntro } from "@/components/CinematicLoader/WarningIntro";
 
@@ -14,82 +12,11 @@ interface CinematicLoaderProps {
   onComplete: () => void;
 }
 
-function GoldenMiniBowl({ zoomOut }: { zoomOut: boolean }) {
-  const groupRef = useRef<THREE.Group>(null);
-
-  const bowlGeo = useMemo(() => {
-    const pts = [
-      new THREE.Vector2(0.001, -0.3),
-      new THREE.Vector2(0.36, -0.3),
-      new THREE.Vector2(0.55, -0.05),
-      new THREE.Vector2(0.68, 0.18),
-      new THREE.Vector2(0.64, 0.2),
-      new THREE.Vector2(0.5, -0.04),
-      new THREE.Vector2(0.32, -0.22),
-      new THREE.Vector2(0.001, -0.23),
-    ];
-    return new THREE.LatheGeometry(pts, 36);
-  }, []);
-
-  const noodleStrands = useMemo(() => {
-    return Array.from({ length: 14 }, (_, i) => {
-      const a = (i / 14) * Math.PI * 2;
-      const r = 0.15 + (i % 4) * 0.09;
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(r * Math.cos(a), 0.02, r * Math.sin(a)),
-        new THREE.Vector3(
-          r * 0.7 * Math.cos(a + 0.9),
-          0.26 + (i % 3) * 0.06,
-          r * 0.7 * Math.sin(a + 0.9)
-        ),
-        new THREE.Vector3(
-          r * 0.9 * Math.cos(a + 1.8),
-          0.08,
-          r * 0.9 * Math.sin(a + 1.8)
-        ),
-      ]);
-      return new THREE.TubeGeometry(curve, 16, 0.015, 6, false);
-    });
-  }, []);
-
-  useFrame((state, delta) => {
-    if (!groupRef.current) return;
-    groupRef.current.rotation.y += delta * 0.55;
-    groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 1.4) * 0.04;
-    if (zoomOut) {
-      groupRef.current.position.z = THREE.MathUtils.lerp(
-        groupRef.current.position.z,
-        2.6,
-        Math.min(1, delta * 4.5)
-      );
-      groupRef.current.scale.setScalar(
-        THREE.MathUtils.lerp(groupRef.current.scale.x, 1.8, Math.min(1, delta * 4))
-      );
-    }
-  });
-
-  return (
-    <group ref={groupRef}>
-      <mesh geometry={bowlGeo}>
-        <meshStandardMaterial color="#D4AF37" metalness={0.9} roughness={0.2} />
-      </mesh>
-      {noodleStrands.map((geo, idx) => (
-        <mesh key={idx} geometry={geo}>
-          <meshStandardMaterial color="#FFD166" metalness={0.65} roughness={0.28} />
-        </mesh>
-      ))}
-      <SteamParticles count={28} originY={0.22} spread={0.35} size={46} />
-      <GoldenParticles count={26} radius={1.6} />
-    </group>
-  );
-}
-
 export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
   const perf = useDevicePerformance();
   const [phase, setPhase] = useState<"loading" | "warning" | "done">("loading");
   const [progress, setProgress] = useState(0);
   const [hinglish, setHinglish] = useState(false);
-  const [zoomThroughSteam, setZoomThroughSteam] = useState(false);
   const targetRef = useRef(0);
 
   useEffect(() => {
@@ -99,7 +26,6 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
       return;
     }
 
-    // Track real hero texture + font loading via Three.js LoadingManager (never downloading all .glb models upfront)
     const manager = new THREE.LoadingManager();
     const textureLoader = new THREE.TextureLoader(manager);
 
@@ -129,30 +55,26 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
       });
     }
 
-    // Smooth non-blocking visual counter synced to real LoadingManager completion
     let raf = 0;
     const start = performance.now();
     const tick = (now: number) => {
       const elapsed = now - start;
-      // Ensure smooth progression toward real target without artificial stalling
-      const baseline = Math.min(92, (elapsed / 950) * 92);
+      const baseline = Math.min(92, (elapsed / 900) * 92);
       const goal = targetRef.current >= 100 ? 100 : Math.max(baseline, targetRef.current);
 
       setProgress((prev) => {
         const next = prev + Math.max(1, (goal - prev) * 0.22);
         const clamped = goal >= 100 && next > 98.5 ? 100 : Math.min(100, Math.round(next));
-
         if (clamped >= 100) {
-          setZoomThroughSteam(true);
           window.setTimeout(() => {
             setPhase((curr) => (curr === "loading" ? "warning" : curr));
-          }, 420);
+          }, 320);
           return 100;
         }
         return clamped;
       });
 
-      if (elapsed < 4500) {
+      if (elapsed < 4000) {
         raf = requestAnimationFrame(tick);
       } else {
         targetRef.current = 100;
@@ -172,6 +94,10 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
 
   if (phase === "done") return null;
 
+  const radius = 84;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (progress / 100) * circumference;
+
   return (
     <AnimatePresence mode="wait">
       {phase === "loading" && (
@@ -182,63 +108,107 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
           aria-label="Loading Sonu Chowmin Dukan"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.4, ease: "easeInOut" } }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#050608] px-6"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#080B10] px-6"
         >
-          {/* Ambient glow */}
+          {/* Ambient radial glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute h-[380px] w-[380px] rounded-full bg-[#D4AF37]/10 blur-[120px]"
+            className="pointer-events-none absolute h-[420px] w-[420px] rounded-full bg-[#D4AF37]/10 blur-[120px]"
           />
 
-          {/* Centered Small 3D Golden Chowmin Bowl */}
-          <div className="relative h-52 w-52 sm:h-64 sm:w-64">
-            {perf.webglSupported ? (
-              <Canvas
-                dpr={perf.dpr}
-                camera={{ position: [0, 0.9, 2.55], fov: 38 }}
-                gl={{ antialias: true, powerPreference: "high-performance" }}
-              >
-                <ambientLight intensity={0.65} />
-                <pointLight position={[2, 3, 2]} intensity={3.4} color="#FFD166" />
-                <pointLight position={[-2, 1, -2]} intensity={2} color="#FF8214" />
-                <GoldenMiniBowl zoomOut={zoomThroughSteam} />
-              </Canvas>
-            ) : (
-              <div className="mx-auto mt-8 h-36 w-36 rounded-full border-2 border-[#D4AF37] bg-[#061426]" />
-            )}
+          {/* Circular Golden Progress Ring + Golden Logo + Animated Chopsticks & Noodle Strands */}
+          <div className="relative flex h-52 w-52 items-center justify-center">
+            <svg
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full -rotate-90"
+              viewBox="0 0 200 200"
+            >
+              <circle
+                cx="100"
+                cy="100"
+                r={radius}
+                fill="none"
+                stroke="rgba(212, 175, 55, 0.16)"
+                strokeWidth="2.5"
+              />
+              <circle
+                cx="100"
+                cy="100"
+                r={radius}
+                fill="none"
+                stroke="#D4AF37"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
+                className="transition-[stroke-dashoffset] duration-150 ease-out"
+              />
+            </svg>
+
+            {/* Golden Restaurant Logo inside Circular Ring */}
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5 }}
+              className="relative h-32 w-32 overflow-hidden rounded-full border border-[#D4AF37]/50 bg-[#0B121D] shadow-[0_0_40px_rgba(212,175,55,0.22)]"
+            >
+              <Image
+                src="/logo/sonu-emblem.jpg"
+                alt="Sonu Chowmin Dukan golden crest"
+                fill
+                priority
+                className="object-cover"
+                sizes="128px"
+              />
+              {/* Animated metallic sweep */}
+              <motion.div
+                aria-hidden="true"
+                initial={{ x: "-130%" }}
+                animate={{ x: "140%" }}
+                transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 0.7 }}
+                className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#FFD166]/35 to-transparent"
+              />
+            </motion.div>
+
+            {/* Animated Chopsticks & Noodle Strands SVG Accent */}
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 120 60"
+              className="pointer-events-none absolute -top-4 h-12 w-24 text-[#FFD166]"
+              animate={{ y: [0, -5, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <line x1="25" y1="8" x2="96" y2="28" stroke="#D4AF37" strokeWidth="2.5" strokeLinecap="round" />
+              <line x1="30" y1="4" x2="98" y2="20" stroke="#FFD166" strokeWidth="2.2" strokeLinecap="round" />
+              <path
+                d="M50 18 Q44 36 52 54 M58 20 Q65 36 58 54 M66 22 Q60 38 68 54"
+                fill="none"
+                stroke="#FFD166"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </motion.svg>
           </div>
 
-          {/* Large Cormorant Garamond Percentage Counter (100px desktop / 72px mobile) */}
-          <div className="relative mt-1 flex items-start justify-center select-none">
-            <span className="font-serif text-[72px] leading-none font-light tracking-tight text-[#FFF5E1] sm:text-[100px]">
+          {/* Percentage Readout */}
+          <div className="mt-4 flex items-start justify-center select-none">
+            <span className="font-display text-6xl leading-none font-light tracking-tight text-[#FFF5E1] sm:text-7xl">
               {progress}
             </span>
-            <span className="mt-2 ml-1 font-serif text-2xl font-normal text-[#D4AF37] sm:text-3xl">
-              %
-            </span>
+            <span className="mt-1 ml-1 font-display text-xl text-[#D4AF37]">%</span>
           </div>
 
-          {/* Thin Horizontal Golden Progress Bar */}
-          <div className="mt-5 h-[1.5px] w-64 overflow-hidden bg-[#FFF5E1]/15 sm:w-80">
-            <div
-              className={`h-full bg-[#D4AF37] transition-all duration-150 ${
-                zoomThroughSteam ? "scale-x-150 opacity-0" : ""
-              }`}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-
-          {/* Dynamic Progress Messages */}
-          <div className="mt-5">
+          {/* Dynamic Loading Messages */}
+          <div className="mt-4">
             <LoadingMessages progress={progress} hinglish={hinglish} />
           </div>
 
-          {/* Language Toggle & Skip */}
-          <div className="mt-8 flex items-center gap-3">
+          {/* Hinglish Toggle & Skip */}
+          <div className="mt-7 flex items-center gap-3">
             <button
               type="button"
               onClick={() => setHinglish((v) => !v)}
-              className="border border-[#D4AF37]/30 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] text-[#B8BDC7] transition hover:border-[#FFD166] hover:text-[#FFD166]"
+              className="border border-[#D4AF37]/30 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] text-[#A5A5A5] transition hover:border-[#FFD166] hover:text-[#FFD166]"
             >
               {hinglish ? "English" : "Hinglish"}
             </button>

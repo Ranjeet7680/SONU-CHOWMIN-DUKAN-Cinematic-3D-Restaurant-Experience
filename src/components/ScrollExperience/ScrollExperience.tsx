@@ -28,7 +28,7 @@ interface SceneChapter {
 const CHAPTERS: SceneChapter[] = [
   {
     index: "01",
-    label: "SCENE 01 — THE BOWL",
+    label: "SCENE 01 — THE FIRST BITE",
     title: "Every craving",
     accent: "has a beginning.",
     subtitle:
@@ -52,7 +52,7 @@ const CHAPTERS: SceneChapter[] = [
   },
   {
     index: "04",
-    label: "SCENE 04 — THE WOK",
+    label: "SCENE 04 — FRESH FROM THE WOK",
     title: "Straight from",
     accent: "the Wok.",
     subtitle:

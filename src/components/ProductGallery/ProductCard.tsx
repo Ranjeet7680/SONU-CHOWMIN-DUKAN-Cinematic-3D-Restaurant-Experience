@@ -23,6 +23,7 @@ const DIETARY_BADGE: Record<MenuItem["dietary"], { label: string; dotClass: stri
 export function ProductCard({ item, index }: ProductCardProps) {
   const addItem = useCartStore((s) => s.addItem);
   const openViewer = useCartStore((s) => s.openViewer);
+  const triggerFlyToCart = useCartStore((s) => s.triggerFlyToCart);
 
   const [portionKey, setPortionKey] = useState<PortionKey>(item.portionOptions[0].key);
   const [quantity, setQuantity] = useState(1);
@@ -155,7 +156,15 @@ export function ProductCard({ item, index }: ProductCardProps) {
           <button
             type="button"
             data-cursor="order"
-            onClick={() => addItem(item, activePortion.key, quantity)}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              triggerFlyToCart(
+                item.imagePath,
+                rect.left + rect.width / 2,
+                rect.top + rect.height / 2
+              );
+              addItem(item, activePortion.key, quantity);
+            }}
             className="flex flex-1 items-center justify-center gap-2 border border-[#D4AF37] bg-[#D4AF37] px-3 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#03070D] transition active:scale-[0.98] hover:bg-[#FFD166]"
           >
             <ShoppingBag className="h-3.5 w-3.5" />

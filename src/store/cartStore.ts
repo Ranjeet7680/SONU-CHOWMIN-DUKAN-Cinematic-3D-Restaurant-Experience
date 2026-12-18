@@ -14,12 +14,20 @@ export interface ToastPayload {
   tone: ToastTone;
 }
 
+export interface FlyToCartEvent {
+  id: number;
+  imagePath: string;
+  startX: number;
+  startY: number;
+}
+
 interface CartState {
   items: CartItem[];
   isCartOpen: boolean;
   isCheckoutOpen: boolean;
   activeViewerItemId: string | null;
   toast: ToastPayload | null;
+  flyEvent: FlyToCartEvent | null;
   addItem: (item: MenuItem, portionKey?: PortionKey, quantity?: number) => void;
   removeItem: (key: string) => void;
   updateQuantity: (key: string, quantity: number) => void;
@@ -34,6 +42,8 @@ interface CartState {
   closeViewer: () => void;
   pushToast: (message: string, subtext?: string, tone?: ToastTone) => void;
   clearToast: () => void;
+  triggerFlyToCart: (imagePath: string, startX: number, startY: number) => void;
+  clearFlyToCart: () => void;
 }
 
 export const useCartStore = create<CartState>()(
@@ -44,6 +54,13 @@ export const useCartStore = create<CartState>()(
       isCheckoutOpen: false,
       activeViewerItemId: null,
       toast: null,
+      flyEvent: null,
+
+      triggerFlyToCart: (imagePath, startX, startY) =>
+        set({
+          flyEvent: { id: Date.now(), imagePath, startX, startY },
+        }),
+      clearFlyToCart: () => set({ flyEvent: null }),
 
       pushToast: (message, subtext, tone = "gold") =>
         set({

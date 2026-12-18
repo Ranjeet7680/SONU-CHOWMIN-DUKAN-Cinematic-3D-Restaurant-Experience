@@ -78,7 +78,7 @@ function createWelcomeSession(): ConversationSession {
         id: "welcome-1",
         role: "assistant",
         content:
-          "Namaste! 🙏 I'm Sonu AI, your personal food assistant. Aaj kya khana pasand karenge?",
+          "Namaste! Welcome to Sonu Chowmin Dukan. What are you craving today?",
         timestamp: new Date().toISOString(),
       },
     ],

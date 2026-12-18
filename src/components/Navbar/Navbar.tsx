@@ -140,6 +140,7 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             <button
               type="button"
+              data-cart-target="navbar"
               onClick={openCart}
               aria-label={`Open shopping cart with ${cartCount} items`}
               className="relative flex h-10 w-10 items-center justify-center border border-[#D4AF37]/35 bg-[#061426]/80 text-[#FFF5DF] transition hover:border-[#FFD166] hover:text-[#FFD166] focus-visible:outline-2 focus-visible:outline-[#FFD166]"

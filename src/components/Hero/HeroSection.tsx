@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import * as THREE from "three";
-import { ArrowDownRight, Box, MapPin, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowDownRight, Box, MapPin, ShoppingBag, Sparkles } from "lucide-react";
 import { RESTAURANT } from "@/data/restaurant";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { useInViewport } from "@/hooks/useInViewport";
 import { useStoreStatus } from "@/hooks/useStoreStatus";
+import { useCartStore } from "@/store/cartStore";
+import { calculateCartCount } from "@/utils/pricing";
 import { ChowminBowlModel } from "@/scenes/ChowminScene/ChowminBowlModel";
 import { StudioEnvironment } from "@/scenes/shared/StudioEnvironment";
 import { SteamParticles } from "@/scenes/shared/SteamParticles";
@@ -33,9 +36,20 @@ function ParallaxCameraRig({
   return null;
 }
 
+const HEADLINE_LINE_1 = "Fresh from the Wok.";
+const HEADLINE_LINE_2 = "Straight to Your Heart.";
+const HERO_DESC_WORDS =
+  "Experience the irresistible taste of freshly prepared chowmein, spicy chicken chilli and authentic street-style flavours in the heart of Digwadih.".split(
+    " "
+  );
+
 export function HeroSection() {
   const perf = useDevicePerformance();
   const status = useStoreStatus();
+  const cartItems = useCartStore((s) => s.items);
+  const openCheckout = useCartStore((s) => s.openCheckout);
+  const cartCount = calculateCartCount(cartItems);
+
   const sectionRef = useRef<HTMLElement>(null);
   const bgParallaxRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
@@ -58,17 +72,28 @@ export function HeroSection() {
     document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const handleOrderNow = () => {
+    if (cartCount > 0) {
+      openCheckout();
+    } else {
+      scrollToMenu();
+    }
+  };
+
   return (
     <section
       id="home"
       ref={sectionRef}
       onPointerMove={handlePointerMove}
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#03070D] pt-20 pb-16 sm:pt-22 sm:pb-8"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#080B10] pt-20 pb-16 sm:pt-22 sm:pb-8"
     >
       {/* Photorealistic Kitchen Hero Centerpiece (default) */}
       {!interactive3D && (
-        <div
+        <motion.div
           aria-hidden="true"
+          initial={{ opacity: 0, scale: 1.04 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
         >
           <div
@@ -78,20 +103,19 @@ export function HeroSection() {
           >
             <Image
               src="/images/hero-chowmin-scene.jpg"
-              alt="Steaming Indian street-style chowmin bowl with chopsticks"
+              alt="Steaming Indian street-style chowmin bowl with wooden chopsticks"
               fill
               priority
               className="object-cover object-center opacity-95"
               sizes="100vw"
             />
           </div>
-          {/* Soft top & bottom gradient vignettes for crisp typography legibility */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#03070D]/80 via-transparent to-[#03070D]/95" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,#03070D_92%)]" />
-        </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-[#080B10]/85 via-transparent to-[#080B10]/95" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_36%,#080B10_92%)]" />
+        </motion.div>
       )}
 
-      {/* Volumetric Rising Steam + Golden Embers Overlay (mounted only when near viewport) */}
+      {/* Volumetric Rising Steam + Golden Embers Overlay (or Interactive 3D Bowl) */}
       {perf.webglSupported && inView && (
         <div
           data-cursor={interactive3D ? "rotate" : undefined}
@@ -120,7 +144,7 @@ export function HeroSection() {
                   color="#FFD166"
                   castShadow
                 />
-                <pointLight position={[-3, 2, -2]} intensity={2.2} color="#FF8214" />
+                <pointLight position={[-3, 2, -2]} intensity={2.2} color="#D93824" />
                 <ParallaxCameraRig
                   pointer={pointerRef}
                   reducedMotion={perf.reducedMotion}
@@ -159,14 +183,14 @@ export function HeroSection() {
         </div>
       )}
 
-      {/* Top Subtle Status, Mode Toggle & Location Bar */}
+      {/* Top Subtle Status, 3D Mode Toggle & Location Bar */}
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-5 sm:px-8">
-        <div className="inline-flex items-center gap-2.5 border border-[#D4AF37]/30 bg-[#03070D]/75 px-3.5 py-1.5 text-xs tracking-wider text-[#FFF5DF] backdrop-blur-sm">
+        <div className="inline-flex items-center gap-2.5 border border-[#D4AF37]/30 bg-[#080B10]/75 px-3.5 py-1.5 text-xs tracking-wider text-[#FFF5E1] backdrop-blur-sm">
           <span
             className={`h-2 w-2 rounded-full ${
               status.isOpen
                 ? "animate-pulse bg-[#25D366] shadow-[0_0_8px_#25D366]"
-                : "bg-[#FF8214]"
+                : "bg-[#D93824]"
             }`}
           />
           <span>{status.label}</span>
@@ -177,7 +201,7 @@ export function HeroSection() {
             <button
               type="button"
               onClick={() => setInteractive3D((v) => !v)}
-              className="inline-flex items-center gap-1.5 border border-[#D4AF37]/40 bg-[#03070D]/75 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD166] backdrop-blur-sm transition hover:border-[#FFD166]"
+              className="inline-flex items-center gap-1.5 border border-[#D4AF37]/40 bg-[#080B10]/75 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD166] backdrop-blur-sm transition hover:border-[#FFD166]"
             >
               {interactive3D ? (
                 <>
@@ -193,52 +217,115 @@ export function HeroSection() {
             </button>
           )}
 
-          <div className="inline-flex items-center gap-2 text-xs tracking-wider text-[#B8BDC7]">
+          <div className="inline-flex items-center gap-2 text-xs tracking-wider text-[#A5A5A5]">
             <MapPin className="h-3.5 w-3.5 text-[#D4AF37]" />
             <span>Digwadih 10 No., Dhanbad • {RESTAURANT.hoursDisplay}</span>
           </div>
         </div>
       </div>
 
-      {/* Spacer when photorealistic backdrop is active so the bowl stays unobstructed */}
-      {!interactive3D && <div className="min-h-[220px] flex-1 sm:min-h-[290px]" />}
+      {!interactive3D && <div className="min-h-[180px] flex-1 sm:min-h-[250px]" />}
 
-      {/* Bottom Hero Typography & CTAs (padded clear of floating AI orb) */}
+      {/* Bottom Hero Typography & CTAs */}
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-5 px-5 sm:px-8 lg:flex-row lg:items-end lg:pr-28">
-        <div className="max-w-xl">
-          <p className="font-script text-2xl text-[#FFD166] sm:text-3xl">
-            {RESTAURANT.tagline}
-          </p>
-          <h1 className="mt-1 font-display text-[38px] leading-[1.02] font-bold tracking-tight text-[#FFF5DF] sm:text-[56px] lg:text-[68px]">
-            Fresh from the <span className="gold-shimmer italic">Wok.</span>
+        <div className="max-w-2xl">
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.15 }}
+            className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#D4AF37]"
+          >
+            DESI TASTE. LEGENDARY FLAVOUR.
+          </motion.p>
+
+          <h1 className="mt-2 font-display text-[36px] leading-[1.03] font-bold tracking-tight text-[#FFF5E1] sm:text-[52px] lg:text-[64px]">
+            <span className="block">
+              {Array.from(HEADLINE_LINE_1).map((ch, idx) => (
+                <motion.span
+                  key={`h1-${idx}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, delay: 0.25 + idx * 0.015 }}
+                  className="inline-block whitespace-pre"
+                >
+                  {ch}
+                </motion.span>
+              ))}
+            </span>
+            <span className="mt-0.5 block">
+              {Array.from(HEADLINE_LINE_2).map((ch, idx) => (
+                <motion.span
+                  key={`h2-${idx}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.28, delay: 0.55 + idx * 0.015 }}
+                  className="gold-shimmer inline-block whitespace-pre italic"
+                >
+                  {ch}
+                </motion.span>
+              ))}
+            </span>
           </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#B8BDC7] sm:text-base">
-            {RESTAURANT.heroSupporting}
+
+          {/* Word-by-word description */}
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#A5A5A5] sm:text-base">
+            {HERO_DESC_WORDS.map((word, idx) => (
+              <motion.span
+                key={`w-${idx}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: 0.75 + idx * 0.025 }}
+                className="mr-1.5 inline-block"
+              >
+                {word}
+              </motion.span>
+            ))}
+          </p>
+
+          <p className="mt-2.5 text-xs font-medium tracking-[0.18em] text-[#D4AF37]/90 uppercase">
+            Freshly Prepared • Bold Flavours • Affordable Prices
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3.5">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.95 }}
+          className="flex flex-col items-start gap-3 lg:items-end"
+        >
+          <div className="flex flex-wrap items-center gap-3.5">
+            <button
+              type="button"
+              data-cursor="order"
+              onClick={scrollToMenu}
+              className="inline-flex items-center gap-2.5 border border-[#D4AF37] bg-[#D4AF37] px-6 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#080B10] transition hover:scale-[1.03] hover:bg-[#FFD166]"
+            >
+              <span>Explore Menu</span>
+              <ArrowDownRight className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              data-cursor="order"
+              onClick={handleOrderNow}
+              className="inline-flex items-center gap-2.5 border border-[#D93824] bg-[#D93824] px-6 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#FFF5E1] transition hover:scale-[1.03] hover:brightness-110"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span>Order Now</span>
+            </button>
+          </div>
+
           <button
             type="button"
-            data-cursor="order"
-            onClick={scrollToMenu}
-            className="inline-flex items-center gap-2.5 border border-[#D4AF37] bg-[#D4AF37] px-6 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#03070D] transition hover:bg-[#FFD166]"
+            onClick={() =>
+              document.getElementById("showcase")?.scrollIntoView({ behavior: "smooth" })
+            }
+            className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-[#A5A5A5] transition hover:text-[#FFD166]"
           >
-            <span>Explore Menu</span>
-            <ArrowDownRight className="h-4 w-4" />
+            <ArrowDown className="h-3.5 w-3.5 animate-bounce text-[#D4AF37]" />
+            <span>Scroll to Discover the Flavour</span>
           </button>
-
-          <a
-            href={RESTAURANT.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="order"
-            className="inline-flex items-center gap-2.5 border border-[#25D366]/70 bg-[#061426]/85 px-6 py-3 text-xs font-bold uppercase tracking-[0.2em] text-[#FFF5DF] transition hover:border-[#25D366] hover:bg-[#25D366]/15"
-          >
-            <MessageCircle className="h-4 w-4 text-[#25D366]" />
-            <span>Order on WhatsApp</span>
-          </a>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

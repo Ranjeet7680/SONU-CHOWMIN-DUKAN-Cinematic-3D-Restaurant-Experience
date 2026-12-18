@@ -36,7 +36,7 @@ export function FloatingAIOrb() {
   const proactiveTip =
     cartCount > 0
       ? `Your cart currently contains ${cartCount} ${cartCount === 1 ? "item" : "items"}. Ready for WhatsApp?`
-      : "Need help choosing something under ₹100?";
+      : "Looking for something delicious under ₹100?";
 
   return (
     <div className="fixed right-4 bottom-20 z-40 flex flex-col items-end gap-2.5 lg:right-6 lg:bottom-6">

@@ -13,6 +13,7 @@ import { ProductGallery } from "@/components/ProductGallery/ProductGallery";
 import { LocationSection } from "@/components/Location/LocationSection";
 import { Footer } from "@/components/Footer/Footer";
 import { MobileCheckoutBar } from "@/components/Cart/MobileCheckoutBar";
+import { FlyToCartPortal } from "@/components/Cart/FlyToCartPortal";
 import { MicroInteractions } from "@/components/MicroInteractions";
 import { MagneticCursor } from "@/components/MagneticCursor";
 import { AnimatedToast } from "@/components/AnimatedToast";
@@ -117,6 +118,7 @@ export default function HomePage() {
       <Footer />
 
       {/* Lazy-loaded Overlays & Drawers */}
+      <FlyToCartPortal />
       <CartDrawer />
       <MobileCheckoutBar />
       <WhatsAppCheckoutModal />

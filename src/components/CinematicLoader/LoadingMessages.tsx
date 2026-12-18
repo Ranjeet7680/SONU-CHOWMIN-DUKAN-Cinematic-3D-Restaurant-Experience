@@ -10,17 +10,10 @@ interface LoadingStage {
 }
 
 const STAGES: LoadingStage[] = [
-  { min: 0, max: 9, english: "Something delicious is coming...", hinglish: "Swad ka safar shuru..." },
-  { min: 10, max: 19, english: "Heating up the wok...", hinglish: "Kadhai garam ho rahi hai..." },
-  { min: 20, max: 29, english: "Chopping fresh vegetables...", hinglish: "Taazi sabziyan taiyaar..." },
-  { min: 30, max: 39, english: "Tossing the noodles...", hinglish: "Garama-garam noodles toss..." },
-  { min: 40, max: 49, english: "Adding a little spice...", hinglish: "Masale ka magic..." },
-  { min: 50, max: 59, english: "Rolling your favourites...", hinglish: "Flaky rolls ban rahe hain..." },
-  { min: 60, max: 69, english: "Turning up the heat...", hinglish: "Tez aanch par tadka..." },
-  { min: 70, max: 79, english: "Mixing flavours...", hinglish: "Asli desi swad..." },
-  { min: 80, max: 89, english: "Almost ready to serve...", hinglish: "Bas thoda sa intezaar..." },
-  { min: 90, max: 99, english: "Just one final toss...", hinglish: "Aakhiri Wok toss..." },
-  { min: 100, max: 100, english: "Your cravings are ready!", hinglish: "Aapka favourite ready hai!" },
+  { min: 0, max: 24, english: "Heating the Wok...", hinglish: "Kadhai garam ho rahi hai..." },
+  { min: 25, max: 54, english: "Preparing Fresh Ingredients...", hinglish: "Taazi sabziyan taiyaar..." },
+  { min: 55, max: 84, english: "Adding a Little Spice...", hinglish: "Masale ka magic..." },
+  { min: 85, max: 100, english: "Your Flavour Journey Begins...", hinglish: "Swad ka safar shuru..." },
 ];
 
 export function getLoadingStage(progress: number): LoadingStage {

@@ -1,43 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Bodoni_Moda,
-  Cormorant_Garamond,
   Playfair_Display,
-  Manrope,
+  Inter,
   Great_Vibes,
 } from "next/font/google";
 import "./globals.css";
 import { RESTAURANT } from "@/data/restaurant";
 import { MENU_ITEMS } from "@/data/menu";
 
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
-  variable: "--font-bodoni",
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
 const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
   variable: "--font-playfair",
   display: "swap",
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  variable: "--font-manrope",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -49,7 +31,7 @@ const greatVibes = Great_Vibes({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#03070D",
+  themeColor: "#080B10",
   width: "device-width",
   initialScale: 1,
 };
@@ -153,9 +135,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bodoni.variable} ${cormorant.variable} ${playfair.variable} ${manrope.variable} ${greatVibes.variable}`}
+      className={`${playfair.variable} ${inter.variable} ${greatVibes.variable}`}
     >
-      <body className="film-grain bg-[#03070D] text-[#FFF5DF] antialiased selection:bg-[#D4AF37]/30 selection:text-[#FFD166]">
+      <body className="film-grain bg-[#080B10] text-[#FFF5E1] antialiased selection:bg-[#D4AF37]/30 selection:text-[#FFD166]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(restaurantJsonLd) }}
