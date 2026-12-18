@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { getFoodTextures } from "@/scenes/shared/foodTextures";
 
 interface EggRollAssemblyProps {
   /** 0 = exploded/assembling layers, 1 = assembled roll */
@@ -18,6 +19,9 @@ export function EggRollAssembly({
 }: EggRollAssemblyProps) {
   const groupRef = useRef<THREE.Group>(null);
   const spread = 1 - Math.min(1, Math.max(0, assemblyProgress));
+  const parathaTex = useMemo(() => getFoodTextures("paratha"), []);
+  const omeletteTex = useMemo(() => getFoodTextures("omelette"), []);
+  const chickenTex = useMemo(() => getFoodTextures("chicken"), []);
 
   useFrame((_, delta) => {
     if (groupRef.current && autoRotate && !reducedMotion) {
@@ -32,8 +36,12 @@ export function EggRollAssembly({
         <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
           <cylinderGeometry args={[0.34, 0.34, 1.55, 32, 1, true]} />
           <meshStandardMaterial
-            color="#C98E42"
-            roughness={0.58}
+            color="#D6994B"
+            map={parathaTex?.map}
+            bumpMap={parathaTex?.bumpMap}
+            bumpScale={0.024}
+            roughnessMap={parathaTex?.roughnessMap}
+            roughness={0.62}
             side={THREE.DoubleSide}
           />
         </mesh>
@@ -66,8 +74,12 @@ export function EggRollAssembly({
       >
         <cylinderGeometry args={[0.295, 0.295, 1.59, 28, 1, true]} />
         <meshStandardMaterial
-          color="#F5C43D"
-          roughness={0.4}
+          color="#F7CA44"
+          map={omeletteTex?.map}
+          bumpMap={omeletteTex?.bumpMap}
+          bumpScale={0.018}
+          roughnessMap={omeletteTex?.roughnessMap}
+          roughness={0.42}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -95,7 +107,13 @@ export function EggRollAssembly({
             ].map(([x, y, z, col], i) => (
               <mesh key={i} position={[x as number, y as number, z as number]}>
                 <boxGeometry args={[0.16, 0.06, 0.07]} />
-                <meshStandardMaterial color={col as string} roughness={0.32} />
+                <meshStandardMaterial
+                  color={col as string}
+                  map={i < 2 ? chickenTex?.map : undefined}
+                  bumpMap={i < 2 ? chickenTex?.bumpMap : undefined}
+                  bumpScale={0.018}
+                  roughness={0.32}
+                />
               </mesh>
             ))}
             {/* Onion rings */}

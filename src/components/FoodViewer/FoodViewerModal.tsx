@@ -26,6 +26,7 @@ import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { formatINR, getPortionOption } from "@/utils/pricing";
 import { StudioEnvironment } from "@/scenes/shared/StudioEnvironment";
 import { SteamParticles } from "@/scenes/shared/SteamParticles";
+import { getFoodTextures } from "@/scenes/shared/foodTextures";
 
 function LoadedDishGLB({
   modelPath,
@@ -43,7 +44,60 @@ function LoadedDishGLB({
   const gltf = useGLTF(modelPath);
   const groupRef = useRef<THREE.Group>(null);
 
-  const clonedScene = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
+  const clonedScene = useMemo(() => {
+    const root = gltf.scene.clone(true);
+    const noodleTex = getFoodTextures("noodle");
+    const ceramicTex = getFoodTextures("ceramic");
+    const parathaTex = getFoodTextures("paratha");
+    const omeletteTex = getFoodTextures("omelette");
+    const chickenTex = getFoodTextures("chicken");
+    const manchurianTex = getFoodTextures("manchurian");
+
+    root.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const mat = obj.material as THREE.MeshStandardMaterial;
+      if (!mat) return;
+      const name = (obj.name || "").toLowerCase();
+      if (name.includes("bowl")) {
+        if (ceramicTex) {
+          mat.bumpMap = ceramicTex.bumpMap;
+          mat.bumpScale = 0.015;
+          mat.roughnessMap = ceramicTex.roughnessMap;
+        }
+      } else if (name.includes("noodle")) {
+        if (noodleTex) {
+          mat.bumpMap = noodleTex.bumpMap;
+          mat.bumpScale = 0.012;
+          mat.roughnessMap = noodleTex.roughnessMap;
+        }
+      } else if (name.includes("paratha")) {
+        if (parathaTex) {
+          mat.map = parathaTex.map;
+          mat.bumpMap = parathaTex.bumpMap;
+          mat.bumpScale = 0.022;
+        }
+      } else if (name.includes("egg")) {
+        if (omeletteTex) {
+          mat.bumpMap = omeletteTex.bumpMap;
+          mat.bumpScale = 0.015;
+        }
+      } else if (name.includes("chicken")) {
+        if (chickenTex) {
+          mat.bumpMap = chickenTex.bumpMap;
+          mat.bumpScale = 0.02;
+          mat.roughnessMap = chickenTex.roughnessMap;
+        }
+      } else if (name.includes("manchurian")) {
+        if (manchurianTex) {
+          mat.bumpMap = manchurianTex.bumpMap;
+          mat.bumpScale = 0.02;
+          mat.roughnessMap = manchurianTex.roughnessMap;
+        }
+      }
+      mat.needsUpdate = true;
+    });
+    return root;
+  }, [gltf.scene]);
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;

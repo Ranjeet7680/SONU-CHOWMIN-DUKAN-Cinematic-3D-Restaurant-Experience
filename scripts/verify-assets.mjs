@@ -26,6 +26,7 @@ for (const mdl of modelMatches) {
   assert.equal(header, "glTF", `Invalid GLB magic header in ${mdl}`);
 }
 
+assert.ok(fs.existsSync(path.resolve("public/images/hero-chowmin-scene.jpg")), "Missing hero-chowmin-scene.jpg");
 assert.ok(fs.existsSync(path.resolve("public/logo/sonu-emblem.jpg")), "Missing emblem");
 assert.ok(fs.existsSync(path.resolve("public/models/logo-3d.glb")), "Missing logo-3d.glb");
 

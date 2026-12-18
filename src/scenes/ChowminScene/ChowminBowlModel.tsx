@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { SteamParticles } from "@/scenes/shared/SteamParticles";
+import { getFoodTextures } from "@/scenes/shared/foodTextures";
 
 interface ChowminBowlModelProps {
   withChopsticks?: boolean;
@@ -38,6 +39,8 @@ export function ChowminBowlModel({
   const liftedGroupRef = useRef<THREE.Group>(null);
 
   const bowlGeo = useMemo(() => new THREE.LatheGeometry(createBowlProfile(), 48), []);
+  const noodleTex = useMemo(() => getFoodTextures("noodle"), []);
+  const ceramicTex = useMemo(() => getFoodTextures("ceramic"), []);
 
   // Base tangled noodles inside the bowl
   const noodleCurves = useMemo(() => {
@@ -122,9 +125,13 @@ export function ChowminBowlModel({
       {/* Matte dark charcoal & gold rim ceramic bowl */}
       <mesh geometry={bowlGeo} castShadow receiveShadow>
         <meshPhysicalMaterial
-          color="#091322"
-          roughness={0.28}
-          metalness={0.18}
+          color="#101826"
+          map={ceramicTex?.map}
+          bumpMap={ceramicTex?.bumpMap}
+          bumpScale={0.015}
+          roughnessMap={ceramicTex?.roughnessMap}
+          roughness={0.35}
+          metalness={0.14}
           clearcoat={0.55}
           clearcoatRoughness={0.22}
         />
@@ -151,10 +158,14 @@ export function ChowminBowlModel({
         {noodleCurves.map((geo, idx) => (
           <mesh key={idx} geometry={geo} castShadow>
             <meshPhysicalMaterial
-              color={idx % 3 === 0 ? "#D9A441" : "#C98D32"}
+              color={idx % 3 === 0 ? "#E3AE48" : "#C98D32"}
+              map={noodleTex?.map}
+              bumpMap={noodleTex?.bumpMap}
+              bumpScale={0.012}
+              roughnessMap={noodleTex?.roughnessMap}
               roughness={0.24}
-              clearcoat={0.75}
-              clearcoatRoughness={0.15}
+              clearcoat={0.8}
+              clearcoatRoughness={0.14}
             />
           </mesh>
         ))}

@@ -5,11 +5,14 @@ import { Canvas } from "@react-three/fiber";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowDown, Box, Sparkles } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { MENU_ITEMS } from "@/data/menu";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { useAIStore } from "@/store/aiStore";
 import { FoodScene } from "@/scenes/FoodShowcase/FoodScene";
+import { SteamParticles } from "@/scenes/shared/SteamParticles";
+import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 import { CinematicTypography } from "@/components/FoodShowcase/CinematicTypography";
 import { ProductNavigator } from "@/components/FoodShowcase/ProductNavigator";
 import { FoodTransition } from "@/components/FoodShowcase/FoodTransition";
@@ -24,6 +27,8 @@ export function FoodShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [transitionState, setTransitionState] = useState<"idle" | "switching">("idle");
   const [inView, setInView] = useState(false);
+  const [show3DModel, setShow3DModel] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const pending3DCommand = useAIStore((s) => s.pending3DCommand);
 
   useEffect(() => {
@@ -143,12 +148,20 @@ export function FoodShowcase() {
             />
           </div>
 
-          {/* Center: Floating 3D Food Model */}
+          {/* Center: Photorealistic Studio Dish + Toggleable 3D Model */}
           <div
-            data-cursor="rotate"
-            className="order-1 relative flex h-[320px] items-center justify-center sm:h-[420px] lg:order-2 lg:col-span-6 lg:h-[520px]"
+            data-cursor={show3DModel ? "rotate" : "explore"}
+            onPointerMove={(e) => {
+              if (perf.reducedMotion || show3DModel) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              const x = (e.clientX - rect.left) / rect.width - 0.5;
+              const y = (e.clientY - rect.top) / rect.height - 0.5;
+              setTilt({ rx: -y * 12, ry: x * 14 });
+            }}
+            onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
+            className="order-1 relative flex h-[320px] flex-col items-center justify-center sm:h-[420px] lg:order-2 lg:col-span-6 lg:h-[520px]"
           >
-            {perf.webglSupported ? (
+            {show3DModel && perf.webglSupported ? (
               <Canvas
                 shadows
                 dpr={perf.dpr}
@@ -164,15 +177,70 @@ export function FoodShowcase() {
                 />
               </Canvas>
             ) : (
-              <div className="relative h-64 w-64 overflow-hidden rounded-full border border-[#D4AF37]/40 sm:h-80 sm:w-80">
-                <Image
-                  src={activeItem.imagePath}
-                  alt={activeItem.name}
-                  fill
-                  className="object-cover"
-                  sizes="320px"
-                />
+              <div className="relative flex h-full w-full items-center justify-center">
+                {/* Ambient golden & steam WebGL atmosphere behind photorealistic dish */}
+                {perf.webglSupported && !perf.reducedMotion && (
+                  <div className="pointer-events-none absolute inset-0">
+                    <Canvas
+                      dpr={perf.dpr}
+                      frameloop={inView ? "always" : "demand"}
+                      camera={{ position: [0, 0.8, 2.8], fov: 38 }}
+                      gl={{ antialias: true, alpha: true }}
+                    >
+                      <SteamParticles
+                        count={Math.round(28 * perf.particleScale)}
+                        originY={0.15}
+                        spread={0.45}
+                        size={52}
+                      />
+                      <GoldenParticles count={18} radius={1.9} speed={0.22} />
+                    </Canvas>
+                  </div>
+                )}
+
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeItem.id}
+                    initial={{ opacity: 0, scale: 0.9, rotate: -6 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, rotate: 6 }}
+                    transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                    style={{
+                      transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                    }}
+                    className="relative h-64 w-64 overflow-hidden rounded-full border border-[#D4AF37]/45 shadow-[0_32px_90px_rgba(0,0,0,0.9)] transition-transform duration-200 ease-out sm:h-80 sm:w-80 lg:h-[380px] lg:w-[380px]"
+                  >
+                    <Image
+                      src={activeItem.imagePath}
+                      alt={activeItem.name}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 256px, 380px"
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </div>
+            )}
+
+            {/* Toggle Photo vs Interactive 3D Geometry */}
+            {perf.webglSupported && (
+              <button
+                type="button"
+                onClick={() => setShow3DModel((v) => !v)}
+                className="relative z-20 mt-2 inline-flex items-center gap-1.5 border border-[#D4AF37]/40 bg-[#03070D]/80 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#FFD166] backdrop-blur-sm transition hover:border-[#FFD166]"
+              >
+                {show3DModel ? (
+                  <>
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Studio Photo</span>
+                  </>
+                ) : (
+                  <>
+                    <Box className="h-3.5 w-3.5" />
+                    <span>360° 3D Geometry</span>
+                  </>
+                )}
+              </button>
             )}
 
             {/* Mobile Swipe Prev / Next Controls */}
