@@ -38,10 +38,8 @@ function ParallaxCameraRig({
 
 const HEADLINE_LINE_1 = "Fresh from the Wok.";
 const HEADLINE_LINE_2 = "Straight to Your Heart.";
-const HERO_DESC_WORDS =
-  "Experience the irresistible taste of freshly prepared chowmein, spicy chicken chilli and authentic street-style flavours in the heart of Digwadih.".split(
-    " "
-  );
+const HERO_DESC_TEXT =
+  "Experience the irresistible taste of freshly prepared chowmein, spicy chicken chilli and authentic street-style flavours in the heart of Digwadih.";
 
 export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
   const perf = useDevicePerformance();
@@ -86,15 +84,13 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       style={{ backgroundColor: "#080B10" }}
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#080B10] pt-18 pb-20 sm:pt-22 sm:pb-8"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#080B10] pt-24 pb-24 sm:pt-28 sm:pb-8"
     >
       {/* Photorealistic Kitchen Hero Centerpiece (default) */}
       {!interactive3D && (
-        <motion.div
+        <div
           aria-hidden="true"
-          initial={{ opacity: 1, scale: 1.02 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
+          style={{ backgroundColor: "#080B10" }}
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden bg-[#080B10]"
         >
           <div
@@ -114,7 +110,7 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
           <div className="absolute inset-0 bg-gradient-to-b from-[#080B10]/90 via-[#080B10]/20 to-[#080B10]" />
           <div className="absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#080B10] via-[#080B10]/78 to-transparent sm:h-[48%]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_36%,#080B10_92%)]" />
-        </motion.div>
+        </div>
       )}
 
       {/* Volumetric Rising Steam + Golden Embers Overlay (or Interactive 3D Bowl) */}
@@ -241,58 +237,27 @@ export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
           </motion.p>
 
           <h1 className="mt-1.5 font-display text-[30px] leading-[1.05] font-bold tracking-tight text-[#FFF5E1] sm:mt-2 sm:text-[52px] lg:text-[64px]">
-            <span className="block">
-              {Array.from(HEADLINE_LINE_1).map((ch, idx) => (
-                <motion.span
-                  key={`h1-${idx}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.28, delay: 0.25 + idx * 0.015 }}
-                  className="inline-block whitespace-pre"
-                >
-                  {ch}
-                </motion.span>
-              ))}
-            </span>
+            <span className="block">{HEADLINE_LINE_1}</span>
             <span className="mt-0.5 block">
-              {Array.from(HEADLINE_LINE_2).map((ch, idx) => (
-                <motion.span
-                  key={`h2-${idx}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.28, delay: 0.55 + idx * 0.015 }}
-                  className="gold-shimmer inline-block whitespace-pre italic"
-                >
-                  {ch}
-                </motion.span>
-              ))}
+              <span className="gold-shimmer inline-block italic">
+                {HEADLINE_LINE_2}
+              </span>
             </span>
           </h1>
 
-          {/* Word-by-word description */}
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#A5A5A5] sm:text-base">
-            {HERO_DESC_WORDS.map((word, idx) => (
-              <motion.span
-                key={`w-${idx}`}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: 0.75 + idx * 0.025 }}
-                className="mr-1.5 inline-block"
-              >
-                {word}
-              </motion.span>
-            ))}
+          {/* Description */}
+          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#B8BDC7] sm:mt-3 sm:text-base">
+            {HERO_DESC_TEXT}
           </p>
 
-          <p className="mt-2.5 text-xs font-medium tracking-[0.18em] text-[#D4AF37]/90 uppercase">
+          <p className="mt-2 text-[10px] font-medium uppercase leading-relaxed tracking-[0.14em] text-[#D4AF37]/90 sm:mt-2.5 sm:text-xs sm:tracking-[0.18em]">
             Freshly Prepared • Bold Flavours • Affordable Prices
           </p>
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.95 }}
           className="flex w-full flex-col items-start gap-3 sm:w-auto lg:items-end"
         >
           <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-3.5">

@@ -74,7 +74,7 @@ export function Navbar() {
           className={`mx-auto mt-3 flex max-w-7xl items-center justify-between px-4 py-3 transition-colors duration-300 sm:px-6 ${
             scrolled
               ? "border border-[#D4AF37]/25 bg-[#03070D]/90 backdrop-blur-md"
-              : "bg-transparent"
+              : "bg-gradient-to-b from-[#080B10]/90 via-[#080B10]/50 to-transparent"
           }`}
         >
           {/* Left: 3D Metallic Crest + Brand */}

@@ -127,7 +127,15 @@ export function FloatingAIOrb() {
         onClick={() => setExpanded((v) => !v)}
         className="group relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border border-[#D4AF37]/60 bg-[radial-gradient(circle_at_35%_30%,#FFD166_0%,#C79622_48%,#080B10_100%)] shadow-[0_10px_30px_rgba(212,175,55,0.35)] backdrop-blur-md transition active:scale-95 hover:scale-105 hover:border-[#FFD166] lg:h-20 lg:w-20"
       >
-        <AudioVisualizer orbState={orbState} size="sm" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center text-[#080B10]/80"
+        >
+          <Sparkles className="h-5 w-5 lg:h-6 lg:w-6" />
+        </span>
+        <div className="relative z-10 h-full w-full">
+          <AudioVisualizer orbState={orbState} size="sm" />
+        </div>
         <span className="sr-only">Sonu AI</span>
       </button>
     </div>
