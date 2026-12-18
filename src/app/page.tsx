@@ -1,27 +1,66 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CinematicLoader } from "@/components/CinematicLoader/CinematicLoader";
 import { Navbar } from "@/components/Navbar/Navbar";
 import { HeroSection } from "@/components/Hero/HeroSection";
-import { FoodShowcase } from "@/components/FoodShowcase/FoodShowcase";
-import { SauceSplash } from "@/components/ScrollExperience/SauceSplash";
-import { ScrollExperience } from "@/components/ScrollExperience/ScrollExperience";
 import { SpecialShowcase } from "@/components/ScrollExperience/SpecialShowcase";
 import { ProductGallery } from "@/components/ProductGallery/ProductGallery";
 import { LocationSection } from "@/components/Location/LocationSection";
 import { Footer } from "@/components/Footer/Footer";
-import { CartDrawer } from "@/components/Cart/CartDrawer";
 import { MobileCheckoutBar } from "@/components/Cart/MobileCheckoutBar";
-import { WhatsAppCheckoutModal } from "@/components/Checkout/WhatsAppCheckoutModal";
-import { FoodViewerModal } from "@/components/FoodViewer/FoodViewerModal";
 import { MicroInteractions } from "@/components/MicroInteractions";
 import { MagneticCursor } from "@/components/MagneticCursor";
 import { AnimatedToast } from "@/components/AnimatedToast";
-import { SonuAssistant } from "@/components/ai/SonuAssistant";
+
+// Code-split heavy below-the-fold WebGL sections and modals to speed up initial paint
+const FoodShowcase = dynamic(
+  () => import("@/components/FoodShowcase/FoodShowcase").then((m) => m.FoodShowcase),
+  { ssr: false, loading: () => <div className="min-h-[100svh] bg-[#03070D]" /> }
+);
+
+const SauceSplash = dynamic(
+  () => import("@/components/ScrollExperience/SauceSplash").then((m) => m.SauceSplash),
+  { ssr: false, loading: () => <div className="min-h-[100svh] bg-[#03070D]" /> }
+);
+
+const ScrollExperience = dynamic(
+  () =>
+    import("@/components/ScrollExperience/ScrollExperience").then(
+      (m) => m.ScrollExperience
+    ),
+  { ssr: false, loading: () => <div className="min-h-[100svh] bg-[#03070D]" /> }
+);
+
+const CartDrawer = dynamic(
+  () => import("@/components/Cart/CartDrawer").then((m) => m.CartDrawer),
+  { ssr: false }
+);
+
+const WhatsAppCheckoutModal = dynamic(
+  () =>
+    import("@/components/Checkout/WhatsAppCheckoutModal").then(
+      (m) => m.WhatsAppCheckoutModal
+    ),
+  { ssr: false }
+);
+
+const FoodViewerModal = dynamic(
+  () =>
+    import("@/components/FoodViewer/FoodViewerModal").then(
+      (m) => m.FoodViewerModal
+    ),
+  { ssr: false }
+);
+
+const SonuAssistant = dynamic(
+  () => import("@/components/ai/SonuAssistant").then((m) => m.SonuAssistant),
+  { ssr: false }
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -77,7 +116,7 @@ export default function HomePage() {
 
       <Footer />
 
-      {/* Overlays & Drawers */}
+      {/* Lazy-loaded Overlays & Drawers */}
       <CartDrawer />
       <MobileCheckoutBar />
       <WhatsAppCheckoutModal />

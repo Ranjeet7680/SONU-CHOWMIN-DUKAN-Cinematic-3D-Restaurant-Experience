@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight, ArrowDown, Box, Sparkles } from "lucide-reac
 import { AnimatePresence, motion } from "framer-motion";
 import { MENU_ITEMS } from "@/data/menu";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
+import { useInViewport } from "@/hooks/useInViewport";
 import { useAIStore } from "@/store/aiStore";
 import { FoodScene } from "@/scenes/FoodShowcase/FoodScene";
 import { SteamParticles } from "@/scenes/shared/SteamParticles";
@@ -22,13 +23,13 @@ gsap.registerPlugin(ScrollTrigger);
 export function FoodShowcase() {
   const perf = useDevicePerformance();
   const containerRef = useRef<HTMLElement>(null);
+  const dishCardRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
 
+  const inView = useInViewport(containerRef, "320px 0px");
   const [activeIndex, setActiveIndex] = useState(0);
   const [transitionState, setTransitionState] = useState<"idle" | "switching">("idle");
-  const [inView, setInView] = useState(false);
   const [show3DModel, setShow3DModel] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const pending3DCommand = useAIStore((s) => s.pending3DCommand);
 
   useEffect(() => {
@@ -50,17 +51,7 @@ export function FoodShowcase() {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
-
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.01 }
-    );
-    io.observe(el);
-
-    if (perf.isMobile || perf.reducedMotion) {
-      return () => io.disconnect();
-    }
+    if (!el || perf.isMobile || perf.reducedMotion) return;
 
     // Desktop scroll-to-change food animation across all 12 items
     const trigger = ScrollTrigger.create({
@@ -84,7 +75,6 @@ export function FoodShowcase() {
     });
 
     return () => {
-      io.disconnect();
       trigger.kill();
     };
   }, [perf.isMobile, perf.reducedMotion]);
@@ -152,20 +142,24 @@ export function FoodShowcase() {
           <div
             data-cursor={show3DModel ? "rotate" : "explore"}
             onPointerMove={(e) => {
-              if (perf.reducedMotion || show3DModel) return;
+              if (perf.reducedMotion || show3DModel || !dishCardRef.current) return;
               const rect = e.currentTarget.getBoundingClientRect();
               const x = (e.clientX - rect.left) / rect.width - 0.5;
               const y = (e.clientY - rect.top) / rect.height - 0.5;
-              setTilt({ rx: -y * 12, ry: x * 14 });
+              dishCardRef.current.style.transform = `perspective(900px) rotateX(${(-y * 12).toFixed(2)}deg) rotateY(${(x * 14).toFixed(2)}deg)`;
             }}
-            onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
+            onPointerLeave={() => {
+              if (dishCardRef.current) {
+                dishCardRef.current.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+              }
+            }}
             className="order-1 relative flex h-[320px] flex-col items-center justify-center sm:h-[420px] lg:order-2 lg:col-span-6 lg:h-[520px]"
           >
-            {show3DModel && perf.webglSupported ? (
+            {show3DModel && perf.webglSupported && inView ? (
               <Canvas
                 shadows
                 dpr={perf.dpr}
-                frameloop={inView ? "always" : "demand"}
+                frameloop="always"
                 camera={{ position: [0, 1.35, 3.3], fov: 39 }}
                 gl={{ antialias: true, powerPreference: "high-performance" }}
               >
@@ -179,11 +173,11 @@ export function FoodShowcase() {
             ) : (
               <div className="relative flex h-full w-full items-center justify-center">
                 {/* Ambient golden & steam WebGL atmosphere behind photorealistic dish */}
-                {perf.webglSupported && !perf.reducedMotion && (
+                {perf.webglSupported && !perf.reducedMotion && inView && (
                   <div className="pointer-events-none absolute inset-0">
                     <Canvas
                       dpr={perf.dpr}
-                      frameloop={inView ? "always" : "demand"}
+                      frameloop="always"
                       camera={{ position: [0, 0.8, 2.8], fov: 38 }}
                       gl={{ antialias: true, alpha: true }}
                     >
@@ -201,14 +195,12 @@ export function FoodShowcase() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeItem.id}
+                    ref={dishCardRef}
                     initial={{ opacity: 0, scale: 0.9, rotate: -6 }}
                     animate={{ opacity: 1, scale: 1, rotate: 0 }}
                     exit={{ opacity: 0, scale: 0.92, rotate: 6 }}
                     transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-                    style={{
-                      transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                    }}
-                    className="relative h-64 w-64 overflow-hidden rounded-full border border-[#D4AF37]/45 shadow-[0_32px_90px_rgba(0,0,0,0.9)] transition-transform duration-200 ease-out sm:h-80 sm:w-80 lg:h-[380px] lg:w-[380px]"
+                    className="relative h-64 w-64 overflow-hidden rounded-full border border-[#D4AF37]/45 shadow-[0_32px_90px_rgba(0,0,0,0.9)] transition-transform duration-200 ease-out will-change-transform sm:h-80 sm:w-80 lg:h-[380px] lg:w-[380px]"
                   >
                     <Image
                       src={activeItem.imagePath}

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { AnimatePresence, motion } from "framer-motion";
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { SteamParticles } from "@/scenes/shared/SteamParticles";
 import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
@@ -100,34 +99,35 @@ export function CinematicLoader({ onComplete }: CinematicLoaderProps) {
       return;
     }
 
-    // Track real asset loading via Three.js LoadingManager
+    // Track real hero texture + font loading via Three.js LoadingManager (never downloading all .glb models upfront)
     const manager = new THREE.LoadingManager();
-    const loader = new GLTFLoader(manager);
-    const preloadAssets = ["/models/logo-3d.glb", "/models/veg-chowmin.glb"];
+    const textureLoader = new THREE.TextureLoader(manager);
 
     manager.onProgress = (_url, itemsLoaded, itemsTotal) => {
       const realPct = itemsTotal > 0 ? Math.round((itemsLoaded / itemsTotal) * 100) : 100;
       targetRef.current = Math.max(targetRef.current, realPct);
     };
-
     manager.onLoad = () => {
       targetRef.current = 100;
     };
-
     manager.onError = () => {
       targetRef.current = 100;
     };
 
-    preloadAssets.forEach((url) => {
-      loader.load(
-        url,
-        () => {},
-        undefined,
-        () => {
-          targetRef.current = 100;
-        }
-      );
-    });
+    textureLoader.load(
+      "/images/hero-chowmin-scene.jpg",
+      () => {},
+      undefined,
+      () => {
+        targetRef.current = 100;
+      }
+    );
+
+    if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        targetRef.current = Math.max(targetRef.current, 75);
+      });
+    }
 
     // Smooth non-blocking visual counter synced to real LoadingManager completion
     let raf = 0;

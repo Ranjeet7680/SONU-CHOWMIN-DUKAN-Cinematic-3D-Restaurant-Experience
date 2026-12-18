@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { ArrowDownRight, Box, MapPin, MessageCircle, Sparkles } from "lucide-react";
 import { RESTAURANT } from "@/data/restaurant";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
+import { useInViewport } from "@/hooks/useInViewport";
 import { useStoreStatus } from "@/hooks/useStoreStatus";
 import { ChowminBowlModel } from "@/scenes/ChowminScene/ChowminBowlModel";
 import { StudioEnvironment } from "@/scenes/shared/StudioEnvironment";
@@ -36,22 +37,11 @@ export function HeroSection() {
   const perf = useDevicePerformance();
   const status = useStoreStatus();
   const sectionRef = useRef<HTMLElement>(null);
+  const bgParallaxRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
 
-  const [inView, setInView] = useState(true);
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  const inView = useInViewport(sectionRef, "250px 0px");
   const [interactive3D, setInteractive3D] = useState(false);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -59,8 +49,8 @@ export function HeroSection() {
     const ny = -(((e.clientY - rect.top) / rect.height - 0.5) * 2);
     pointerRef.current.x = nx;
     pointerRef.current.y = ny;
-    if (!perf.reducedMotion) {
-      setParallax({ x: nx * 12, y: -ny * 8 });
+    if (!perf.reducedMotion && bgParallaxRef.current) {
+      bgParallaxRef.current.style.transform = `scale(1.03) translate3d(${(nx * 12).toFixed(1)}px, ${(-ny * 8).toFixed(1)}px, 0)`;
     }
   };
 
@@ -82,10 +72,9 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
         >
           <div
-            className="relative h-full w-full transition-transform duration-200 ease-out"
-            style={{
-              transform: `scale(1.03) translate3d(${parallax.x}px, ${parallax.y}px, 0)`,
-            }}
+            ref={bgParallaxRef}
+            className="relative h-full w-full transition-transform duration-200 ease-out will-change-transform"
+            style={{ transform: "scale(1.03)" }}
           >
             <Image
               src="/images/hero-chowmin-scene.jpg"
@@ -102,8 +91,8 @@ export function HeroSection() {
         </div>
       )}
 
-      {/* Volumetric Rising Steam + Golden Embers Overlay (or Interactive 3D Bowl) */}
-      {perf.webglSupported && (
+      {/* Volumetric Rising Steam + Golden Embers Overlay (mounted only when near viewport) */}
+      {perf.webglSupported && inView && (
         <div
           data-cursor={interactive3D ? "rotate" : undefined}
           className={`${
@@ -115,7 +104,7 @@ export function HeroSection() {
           <Canvas
             shadows={interactive3D}
             dpr={perf.dpr}
-            frameloop={inView ? "always" : "demand"}
+            frameloop="always"
             camera={{ position: [0, 1.55, 3.35], fov: 40 }}
             gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
           >

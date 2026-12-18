@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as THREE from "three";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
+import { useInViewport } from "@/hooks/useInViewport";
 import { SauceSplashMesh } from "@/scenes/SauceScene/SauceSplashMesh";
 import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 
@@ -83,17 +84,11 @@ export function SauceSplash() {
   const perf = useDevicePerformance();
   const sectionRef = useRef<HTMLElement>(null);
   const progressRef = useRef(0);
-  const [inView, setInView] = useState(false);
+  const inView = useInViewport(sectionRef, "320px 0px");
 
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.01 }
-    );
-    io.observe(el);
 
     const trigger = ScrollTrigger.create({
       trigger: el,
@@ -106,7 +101,6 @@ export function SauceSplash() {
     });
 
     return () => {
-      io.disconnect();
       trigger.kill();
     };
   }, []);
@@ -123,12 +117,12 @@ export function SauceSplash() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(166,18,11,0.18)_0%,rgba(6,20,38,0.4)_38%,#03070D_75%)]"
       />
 
-      {/* Synchronized WebGL Fluid Collision Canvas */}
-      {perf.webglSupported && (
+      {/* Synchronized WebGL Fluid Collision Canvas (mounted only near viewport) */}
+      {perf.webglSupported && inView && (
         <div className="pointer-events-none absolute inset-0">
           <Canvas
             dpr={perf.dpr}
-            frameloop={inView ? "always" : "demand"}
+            frameloop="always"
             camera={{ position: [0, 0, 3.4], fov: 40 }}
             gl={{ antialias: true, powerPreference: "high-performance" }}
           >

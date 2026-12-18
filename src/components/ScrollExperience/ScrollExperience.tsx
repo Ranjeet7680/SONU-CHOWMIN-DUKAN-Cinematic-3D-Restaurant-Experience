@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import * as THREE from "three";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
+import { useInViewport } from "@/hooks/useInViewport";
 import { StudioEnvironment } from "@/scenes/shared/StudioEnvironment";
 import { ChowminBowlModel } from "@/scenes/ChowminScene/ChowminBowlModel";
 import { FloatingIngredients } from "@/scenes/IngredientScene/FloatingIngredients";
@@ -89,8 +90,6 @@ function PersistentStoryStage({
   const sauceRef = useRef<THREE.Group>(null);
   const wokRef = useRef<THREE.Group>(null);
   const rollRef = useRef<THREE.Group>(null);
-  const [rollAssembly, setRollAssembly] = useState(0);
-  const [ingSpread, setIngSpread] = useState(1);
 
   useFrame(({ camera }) => {
     const p = progressRef.current; // 0 to 1 across 6 scenes
@@ -123,11 +122,8 @@ function PersistentStoryStage({
     }
     if (ingRef.current) {
       ingRef.current.visible = wIng > 0.02;
-      ingRef.current.scale.setScalar(0.5 + wIng * 0.5);
-      const targetSpread = 0.65 + (1 - Math.abs(p - 0.27) / 0.16) * 0.6;
-      if (Math.abs(targetSpread - ingSpread) > 0.04) {
-        setIngSpread(targetSpread);
-      }
+      const spreadScale = (0.5 + wIng * 0.5) * (0.85 + wIng * 0.3);
+      ingRef.current.scale.setScalar(spreadScale);
     }
     if (sauceRef.current) {
       sauceRef.current.visible = wSauce > 0.02;
@@ -142,10 +138,6 @@ function PersistentStoryStage({
       const slideRight = p > 0.86 ? ((p - 0.86) / 0.14) * 1.45 : 0;
       rollRef.current.position.x = slideRight;
       rollRef.current.scale.setScalar(Math.max(0.45, wRoll * 0.95));
-      const asm = THREE.MathUtils.clamp((p - 0.74) / 0.16, 0, 1);
-      if (Math.abs(asm - rollAssembly) > 0.04) {
-        setRollAssembly(asm);
-      }
     }
   });
 
@@ -166,7 +158,7 @@ function PersistentStoryStage({
       </group>
 
       <group ref={ingRef} visible={false}>
-        <FloatingIngredients spread={ingSpread} reducedMotion={reducedMotion} />
+        <FloatingIngredients spread={1.0} reducedMotion={reducedMotion} />
       </group>
 
       <group ref={sauceRef} visible={false}>
@@ -182,7 +174,7 @@ function PersistentStoryStage({
 
       <group ref={rollRef} visible={false}>
         <EggRollAssembly
-          assemblyProgress={rollAssembly}
+          assemblyProgress={0.82}
           reducedMotion={reducedMotion}
         />
       </group>
@@ -203,17 +195,11 @@ export function ScrollExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [inView, setInView] = useState(false);
+  const inView = useInViewport(containerRef, "320px 0px");
 
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.01 }
-    );
-    io.observe(el);
 
     const trigger = ScrollTrigger.create({
       trigger: el,
@@ -226,12 +212,11 @@ export function ScrollExperience() {
           CHAPTERS.length - 1,
           Math.floor(self.progress * CHAPTERS.length)
         );
-        setActiveIndex(idx);
+        setActiveIndex((prev) => (prev === idx ? prev : idx));
       },
     });
 
     return () => {
-      io.disconnect();
       trigger.kill();
     };
   }, []);
@@ -252,13 +237,13 @@ export function ScrollExperience() {
           perf.reducedMotion ? "relative py-20" : "sticky top-0 h-[100svh]"
         } flex w-full items-center overflow-hidden border-y border-[#D4AF37]/15 bg-[radial-gradient(ellipse_at_center,#061426_0%,#03070D_75%)]`}
       >
-        {/* 3D Canvas Layer */}
-        {perf.webglSupported && !perf.reducedMotion && (
+        {/* 3D Canvas Layer (mounted only near viewport) */}
+        {perf.webglSupported && !perf.reducedMotion && inView && (
           <div className="pointer-events-none absolute inset-0">
             <Canvas
               shadows
               dpr={perf.dpr}
-              frameloop={inView ? "always" : "demand"}
+              frameloop="always"
               camera={{ position: [0, 1.4, 3.6], fov: 40 }}
               gl={{ antialias: true, powerPreference: "high-performance" }}
             >
