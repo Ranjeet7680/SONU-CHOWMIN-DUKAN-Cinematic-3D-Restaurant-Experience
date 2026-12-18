@@ -154,6 +154,7 @@ export function ProductCard({ item, index }: ProductCardProps) {
           {/* Add to Cart */}
           <button
             type="button"
+            data-cursor="order"
             onClick={() => addItem(item, activePortion.key, quantity)}
             className="flex flex-1 items-center justify-center gap-2 border border-[#D4AF37] bg-[#D4AF37] px-3 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#03070D] transition active:scale-[0.98] hover:bg-[#FFD166]"
           >
@@ -164,6 +165,7 @@ export function ProductCard({ item, index }: ProductCardProps) {
           {/* View in 3D */}
           <button
             type="button"
+            data-cursor="explore"
             onClick={() => openViewer(item.id)}
             aria-label={`View ${item.name} in 3D`}
             className="inline-flex items-center justify-center gap-1.5 border border-[#D4AF37]/45 bg-[#03070D]/80 px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#FFD166] transition hover:border-[#FFD166] hover:bg-[#D4AF37]/15"

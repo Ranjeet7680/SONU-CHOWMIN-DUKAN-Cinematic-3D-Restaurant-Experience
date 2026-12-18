@@ -7,6 +7,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CinematicLoader } from "@/components/CinematicLoader/CinematicLoader";
 import { Navbar } from "@/components/Navbar/Navbar";
 import { HeroSection } from "@/components/Hero/HeroSection";
+import { FoodShowcase } from "@/components/FoodShowcase/FoodShowcase";
+import { SauceSplash } from "@/components/ScrollExperience/SauceSplash";
 import { ScrollExperience } from "@/components/ScrollExperience/ScrollExperience";
 import { SpecialShowcase } from "@/components/ScrollExperience/SpecialShowcase";
 import { ProductGallery } from "@/components/ProductGallery/ProductGallery";
@@ -17,6 +19,8 @@ import { MobileCheckoutBar } from "@/components/Cart/MobileCheckoutBar";
 import { WhatsAppCheckoutModal } from "@/components/Checkout/WhatsAppCheckoutModal";
 import { FoodViewerModal } from "@/components/FoodViewer/FoodViewerModal";
 import { MicroInteractions } from "@/components/MicroInteractions";
+import { MagneticCursor } from "@/components/MagneticCursor";
+import { AnimatedToast } from "@/components/AnimatedToast";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -56,10 +60,14 @@ export default function HomePage() {
       {!introDone && <CinematicLoader onComplete={handleLoaderComplete} />}
 
       <MicroInteractions />
+      <MagneticCursor />
+      <AnimatedToast />
       <Navbar />
 
       <main id="main-content">
         <HeroSection />
+        <FoodShowcase />
+        <SauceSplash />
         <ScrollExperience />
         <SpecialShowcase />
         <ProductGallery />

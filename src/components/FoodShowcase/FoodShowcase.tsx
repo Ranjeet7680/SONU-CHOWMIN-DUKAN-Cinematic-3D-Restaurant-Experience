@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
+import { MENU_ITEMS } from "@/data/menu";
+import { useDevicePerformance } from "@/hooks/useDevicePerformance";
+import { FoodScene } from "@/scenes/FoodShowcase/FoodScene";
+import { CinematicTypography } from "@/components/FoodShowcase/CinematicTypography";
+import { ProductNavigator } from "@/components/FoodShowcase/ProductNavigator";
+import { FoodTransition } from "@/components/FoodShowcase/FoodTransition";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function FoodShowcase() {
+  const perf = useDevicePerformance();
+  const containerRef = useRef<HTMLElement>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [transitionState, setTransitionState] = useState<"idle" | "switching">("idle");
+  const [inView, setInView] = useState(false);
+
+  const switchToDish = (nextIdx: number) => {
+    const clamped = Math.max(0, Math.min(MENU_ITEMS.length - 1, nextIdx));
+    if (clamped === activeIndex) return;
+    setTransitionState("switching");
+    setActiveIndex(clamped);
+    window.setTimeout(() => setTransitionState("idle"), 280);
+  };
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+
+    if (perf.isMobile || perf.reducedMotion) {
+      return () => io.disconnect();
+    }
+
+    // Desktop scroll-to-change food animation across all 12 items
+    const trigger = ScrollTrigger.create({
+      trigger: el,
+      start: "top top",
+      end: "bottom bottom",
+      scrub: 0.4,
+      onUpdate: (self) => {
+        const nextIdx = Math.min(
+          MENU_ITEMS.length - 1,
+          Math.floor(self.progress * MENU_ITEMS.length)
+        );
+        setActiveIndex((prev) => {
+          if (prev !== nextIdx) {
+            setTransitionState("switching");
+            window.setTimeout(() => setTransitionState("idle"), 240);
+          }
+          return nextIdx;
+        });
+      },
+    });
+
+    return () => {
+      io.disconnect();
+      trigger.kill();
+    };
+  }, [perf.isMobile, perf.reducedMotion]);
+
+  const handleSelectFromIndex = (idx: number) => {
+    switchToDish(idx);
+    if (!perf.isMobile && !perf.reducedMotion && containerRef.current) {
+      const top = containerRef.current.offsetTop;
+      const height = containerRef.current.offsetHeight - window.innerHeight;
+      const targetScroll = top + ((idx + 0.3) / MENU_ITEMS.length) * height;
+      window.scrollTo({ top: targetScroll, behavior: "smooth" });
+    }
+  };
+
+  const skipToMenu = () => {
+    document.getElementById("menu")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const activeItem = MENU_ITEMS[activeIndex];
+
+  return (
+    <section
+      id="showcase"
+      ref={containerRef}
+      data-cursor="scroll"
+      aria-label="Interactive 12-dish 3D showcase"
+      className="relative bg-[#03070D]"
+      style={{
+        height: perf.isMobile || perf.reducedMotion ? "auto" : "520vh",
+      }}
+    >
+      <div
+        className={`${
+          perf.isMobile || perf.reducedMotion
+            ? "relative min-h-[100svh] py-20"
+            : "sticky top-0 h-[100svh]"
+        } flex w-full flex-col justify-between overflow-hidden border-y border-[#D4AF37]/15 bg-[radial-gradient(circle_at_center,#061426_0%,#03070D_75%)] px-5 pt-24 pb-10 sm:px-8`}
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null) return;
+          const dx = e.changedTouches[0].clientX - touchStartX.current;
+          touchStartX.current = null;
+          if (Math.abs(dx) > 45) {
+            switchToDish(dx < 0 ? activeIndex + 1 : activeIndex - 1);
+          }
+        }}
+      >
+        {/* Oversized Background Typography behind the 3D food model */}
+        <CinematicTypography word={activeItem.bgWord} />
+
+        {/* Main 3-Column Stage */}
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 items-center gap-6 lg:grid-cols-12">
+          {/* Left Side: Dish Counter, Title, Price, Buttons */}
+          <div className="order-2 lg:order-1 lg:col-span-4">
+            <FoodTransition
+              item={activeItem}
+              index={activeIndex}
+              total={MENU_ITEMS.length}
+            />
+          </div>
+
+          {/* Center: Floating 3D Food Model */}
+          <div
+            data-cursor="rotate"
+            className="order-1 relative flex h-[320px] items-center justify-center sm:h-[420px] lg:order-2 lg:col-span-6 lg:h-[520px]"
+          >
+            {perf.webglSupported ? (
+              <Canvas
+                shadows
+                dpr={perf.dpr}
+                frameloop={inView ? "always" : "demand"}
+                camera={{ position: [0, 1.35, 3.3], fov: 39 }}
+                gl={{ antialias: true, powerPreference: "high-performance" }}
+              >
+                <FoodScene
+                  modelKind={activeItem.modelKind}
+                  transitionState={transitionState}
+                  particleScale={perf.particleScale}
+                  reducedMotion={perf.reducedMotion}
+                />
+              </Canvas>
+            ) : (
+              <div className="relative h-64 w-64 overflow-hidden rounded-full border border-[#D4AF37]/40 sm:h-80 sm:w-80">
+                <Image
+                  src={activeItem.imagePath}
+                  alt={activeItem.name}
+                  fill
+                  className="object-cover"
+                  sizes="320px"
+                />
+              </div>
+            )}
+
+            {/* Mobile Swipe Prev / Next Controls */}
+            <div className="absolute right-0 bottom-2 left-0 flex items-center justify-between px-1 lg:hidden">
+              <button
+                type="button"
+                aria-label="Previous dish"
+                disabled={activeIndex === 0}
+                onClick={() => switchToDish(activeIndex - 1)}
+                className="flex h-10 w-10 items-center justify-center border border-[#D4AF37]/40 bg-[#03070D]/80 text-[#FFD166] disabled:opacity-30"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <span className="text-[11px] uppercase tracking-widest text-[#B8BDC7]">
+                Swipe or tap arrows
+              </span>
+              <button
+                type="button"
+                aria-label="Next dish"
+                disabled={activeIndex === MENU_ITEMS.length - 1}
+                onClick={() => switchToDish(activeIndex + 1)}
+                className="flex h-10 w-10 items-center justify-center border border-[#D4AF37]/40 bg-[#03070D]/80 text-[#FFD166] disabled:opacity-30"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Right Side: Interactive 12-Dish Index */}
+          <div className="order-3 lg:col-span-2">
+            <ProductNavigator
+              items={MENU_ITEMS}
+              activeIndex={activeIndex}
+              onSelect={handleSelectFromIndex}
+              onSkipToMenu={skipToMenu}
+            />
+          </div>
+        </div>
+
+        {/* Bottom Left Scroll Prompt + Mobile Skip */}
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between pt-4">
+          <div className="flex items-center gap-3 text-xs tracking-[0.2em] text-[#B8BDC7]">
+            <ArrowDown className="h-4 w-4 animate-bounce text-[#FFD166]" />
+            <span className="uppercase">
+              {perf.isMobile
+                ? "Swipe left or right to discover all 12 dishes"
+                : "Scroll to discover the next dish"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={skipToMenu}
+            className="border border-[#D4AF37]/35 px-4 py-1.5 text-[11px] uppercase tracking-[0.18em] text-[#FFD166] lg:hidden"
+          >
+            Skip to Menu
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

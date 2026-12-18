@@ -91,7 +91,7 @@ export function CartDrawer() {
                     <ShoppingBag className="h-7 w-7" />
                   </div>
                   <h3 className="mt-4 font-display text-xl text-[#FFF5DF]">
-                    Your cart is empty
+                    Your next favourite dish is waiting.
                   </h3>
                   <p className="mt-2 max-w-xs text-sm text-[#B8BDC7]">
                     Add steaming chowmin, crispy lachha rolls, or starters from our menu to place a WhatsApp order.

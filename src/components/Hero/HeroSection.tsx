@@ -107,7 +107,10 @@ export function HeroSection() {
       </div>
 
       {/* Center 3D Chowmin Bowl Stage */}
-      <div className="relative z-10 mx-auto my-auto flex h-[360px] w-full max-w-4xl items-center justify-center sm:h-[460px] lg:h-[520px]">
+      <div
+        data-cursor="rotate"
+        className="relative z-10 mx-auto my-auto flex h-[360px] w-full max-w-4xl items-center justify-center sm:h-[460px] lg:h-[520px]"
+      >
         {perf.webglSupported ? (
           <Canvas
             shadows

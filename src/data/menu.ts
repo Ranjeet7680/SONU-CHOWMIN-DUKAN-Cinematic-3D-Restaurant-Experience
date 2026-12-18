@@ -41,6 +41,7 @@ export type FoodModelKind =
 export interface MenuItem {
   id: string;
   name: string;
+  bgWord: string;
   category: MenuCategoryId;
   categoryLabel: string;
   description: string;
@@ -71,8 +72,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "veg-chowmin",
     name: "Veg Chowmin",
+    bgWord: "Chowmin",
     category: "chowmin",
-    categoryLabel: "Chowmin",
+    categoryLabel: "Signature Chowmin",
     description:
       "Thin stir-fried noodles tossed over high flame with shredded cabbage, julienned carrots, crisp capsicum, and fresh spring onions.",
     imagePath: "/images/veg-chowmin.jpg",
@@ -121,8 +123,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "egg-chowmin",
     name: "Egg Chowmin",
+    bgWord: "Golden",
     category: "chowmin",
-    categoryLabel: "Chowmin",
+    categoryLabel: "Signature Chowmin",
     description:
       "Smoky street-style stir-fried noodles folded with tender golden scrambled egg pieces and crisp seasonal vegetables.",
     imagePath: "/images/egg-chowmin.jpg",
@@ -164,8 +167,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "chicken-chowmin",
     name: "Chicken Chowmin",
+    bgWord: "Chicken",
     category: "chowmin",
-    categoryLabel: "Chowmin",
+    categoryLabel: "Signature Chowmin",
     description:
       "Juicy seared chicken strips tossed with springy noodles, crunchy vegetables, and glossy wok-charred seasoning.",
     imagePath: "/images/chicken-chowmin.jpg",
@@ -207,6 +211,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "special-veg-chowmin",
     name: "Special Veg Chowmin",
+    bgWord: "Special",
     category: "special",
     categoryLabel: "Special Chowmin",
     description:
@@ -246,6 +251,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "special-non-veg-chowmin",
     name: "Special Non-Veg Chowmin",
+    bgWord: "Special",
     category: "special",
     categoryLabel: "Special Chowmin",
     description:
@@ -286,8 +292,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "veg-roll",
     name: "Veg Roll",
+    bgWord: "Fresh",
     category: "rolls",
-    categoryLabel: "Rolls",
+    categoryLabel: "Street Rolls",
     description:
       "Crisp toasted Indian paratha with golden blistered spots wrapped tightly around spiced street-style stir-fried vegetables.",
     imagePath: "/images/veg-roll.jpg",
@@ -324,8 +331,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "egg-roll",
     name: "Egg Roll",
+    bgWord: "Rolls",
     category: "rolls",
-    categoryLabel: "Rolls",
+    categoryLabel: "Street Rolls",
     description:
       "Classic Digwadih street favourite: a golden thin omelette seared directly onto freshly toasted paratha and rolled warm.",
     imagePath: "/images/egg-roll.jpg",
@@ -362,8 +370,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "lachha-egg-roll",
     name: "Lachha Egg Roll",
+    bgWord: "Layers",
     category: "rolls",
-    categoryLabel: "Rolls",
+    categoryLabel: "Street Rolls",
     description:
       "Multi-layered flaky lachha paratha crisped to golden perfection, layered with cooked egg and crunchy edges.",
     imagePath: "/images/lachha-egg-roll.jpg",
@@ -400,8 +409,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "chicken-egg-roll",
     name: "Chicken Egg Roll",
+    bgWord: "Loaded",
     category: "rolls",
-    categoryLabel: "Rolls",
+    categoryLabel: "Street Rolls",
     description:
       "Tender spiced chicken pieces, fluffy cooked egg, and crisp sliced onions rolled inside a hot toasted paratha.",
     imagePath: "/images/chicken-egg-roll.jpg",
@@ -446,8 +456,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "lachha-egg-roll-60",
     name: "Lachha Egg Roll ₹60",
+    bgWord: "Layers",
     category: "rolls",
-    categoryLabel: "Rolls",
+    categoryLabel: "Special Roll Variant",
     description:
       "Special ₹60 Lachha Egg Roll edition featuring crisp flaky lachha paratha and rich house-configurable filling.",
     imagePath: "/images/lachha-egg-roll-60.jpg",
@@ -486,8 +497,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "chicken-chilli",
     name: "Chicken Chilli",
+    bgWord: "Fiery",
     category: "starters",
-    categoryLabel: "Starters",
+    categoryLabel: "Wok Starters",
     description:
       "Crisp irregular golden-fried chicken tossed in glossy dark-red chilli garlic glaze with charred capsicum and onions.",
     imagePath: "/images/chicken-chilli.jpg",
@@ -528,8 +540,9 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     id: "manchurian",
     name: "Manchurian",
+    bgWord: "Flavour",
     category: "starters",
-    categoryLabel: "Starters",
+    categoryLabel: "Wok Starters",
     description:
       "Round golden-brown Manchurian balls simmered in rich glossy soy-garlic sauce and finished with fresh spring onion greens.",
     imagePath: "/images/manchurian.jpg",

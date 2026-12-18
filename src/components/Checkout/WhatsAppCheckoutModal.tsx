@@ -43,6 +43,7 @@ type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 export function WhatsAppCheckoutModal() {
   const isOpen = useCartStore((s) => s.isCheckoutOpen);
   const closeCheckout = useCartStore((s) => s.closeCheckout);
+  const pushToast = useCartStore((s) => s.pushToast);
   const items = useCartStore((s) => s.items);
 
   const {
@@ -100,6 +101,11 @@ export function WhatsAppCheckoutModal() {
     if (items.length === 0) return;
     const msg = buildWhatsAppOrderMessage(items, data);
     openWhatsAppOrder(msg);
+    pushToast(
+      "Review your order and press Send on WhatsApp.",
+      "No payment or auto-confirmation is done here.",
+      "whatsapp"
+    );
   };
 
   return (
