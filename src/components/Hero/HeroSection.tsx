@@ -43,7 +43,7 @@ const HERO_DESC_WORDS =
     " "
   );
 
-export function HeroSection() {
+export function HeroSection({ enableWebGL = true }: { enableWebGL?: boolean }) {
   const perf = useDevicePerformance();
   const status = useStoreStatus();
   const cartItems = useCartStore((s) => s.items);
@@ -116,7 +116,7 @@ export function HeroSection() {
       )}
 
       {/* Volumetric Rising Steam + Golden Embers Overlay (or Interactive 3D Bowl) */}
-      {perf.webglSupported && inView && (
+      {perf.webglSupported && inView && enableWebGL && (
         <div
           data-cursor={interactive3D ? "rotate" : undefined}
           className={`${

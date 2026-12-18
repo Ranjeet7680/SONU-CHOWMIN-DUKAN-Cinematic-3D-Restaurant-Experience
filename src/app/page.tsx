@@ -106,7 +106,7 @@ export default function HomePage() {
       <Navbar />
 
       <main id="main-content">
-        <HeroSection />
+        <HeroSection enableWebGL={introDone} />
         <FoodShowcase />
         <SauceSplash />
         <ScrollExperience />
@@ -117,13 +117,13 @@ export default function HomePage() {
 
       <Footer />
 
-      {/* Lazy-loaded Overlays & Drawers */}
+      {/* Lazy-loaded Overlays & Drawers (defer AI orb WebGL until intro finishes) */}
       <FlyToCartPortal />
       <CartDrawer />
       <MobileCheckoutBar />
       <WhatsAppCheckoutModal />
       <FoodViewerModal />
-      <SonuAssistant />
+      {introDone && <SonuAssistant />}
     </div>
   );
 }

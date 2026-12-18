@@ -37,19 +37,19 @@ export function LoadingMessages({
 
   return (
     <div className="relative flex min-h-14 flex-col items-center justify-center text-center">
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={stage.min}
-          initial={{ opacity: 0, y: 8, filter: "blur(6px)", letterSpacing: "0.06em" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)", letterSpacing: "0.14em" }}
-          exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-          transition={{ duration: 0.28, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
           className="space-y-1"
         >
-          <p className="font-serif text-lg text-[#FFF5E1] sm:text-xl">
+          <p className="font-serif text-lg tracking-[0.12em] text-[#FFF5E1] sm:text-xl">
             {primaryText}
           </p>
-          <p className="text-[11px] uppercase tracking-[0.26em] text-[#D4AF37]/80">
+          <p className="text-[11px] uppercase tracking-[0.26em] text-[#D4AF37]/85">
             {secondaryText}
           </p>
         </motion.div>
