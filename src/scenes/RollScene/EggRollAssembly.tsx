@@ -4,6 +4,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { getFoodTextures } from "@/scenes/shared/foodTextures";
+import { useDishPhotoMaps } from "@/scenes/shared/useDishPhotoTexture";
 
 interface EggRollAssemblyProps {
   assemblyProgress?: number;
@@ -12,6 +13,7 @@ interface EggRollAssemblyProps {
   hasEgg?: boolean;
   hasChicken?: boolean;
   isLachha?: boolean;
+  imagePath?: string;
 }
 
 function makeOrganicCylinder(radius: number, length: number, seed: number): THREE.BufferGeometry {
@@ -53,6 +55,7 @@ export function EggRollAssembly({
   hasEgg = true,
   hasChicken = true,
   isLachha = true,
+  imagePath = "/images/chicken-egg-roll.jpg",
 }: EggRollAssemblyProps) {
   const groupRef = useRef<THREE.Group>(null);
   const spread = 1 - Math.min(1, Math.max(0, assemblyProgress));
@@ -60,6 +63,7 @@ export function EggRollAssembly({
   const parathaTex = useMemo(() => getFoodTextures("paratha"), []);
   const omeletteTex = useMemo(() => getFoodTextures("omelette"), []);
   const chickenTex = useMemo(() => getFoodTextures("chicken"), []);
+  const dishPhoto = useDishPhotoMaps(imagePath, 0.54);
 
   const outerParathaGeo = useMemo(() => makeOrganicCylinder(0.34, 1.56, 1.2), []);
   const innerFlakyGeo = useMemo(() => makeOrganicCylinder(0.356, 1.44, 3.4), []);
@@ -138,6 +142,25 @@ export function EggRollAssembly({
 
       {/* Spiced Chicken, Crispy Cabbage, Onion Rings & Glossy Red Chilli Sauce Core */}
       <group position={[0, -spread * 0.22, 0]}>
+        {/* Photorealistic diagonal cross-section caps at both ends of the roll */}
+        {[-0.79, 0.79].map((capX, cIdx) => (
+          <mesh
+            key={`cap-${cIdx}`}
+            position={[capX, 0, 0]}
+            rotation={[0, cIdx === 0 ? -Math.PI / 2 : Math.PI / 2, 0]}
+          >
+            <circleGeometry args={[0.31, 32]} />
+            <meshPhysicalMaterial
+              color={dishPhoto ? "#FFFFFF" : "#A83B1A"}
+              map={dishPhoto?.map}
+              bumpMap={dishPhoto?.bumpMap}
+              bumpScale={0.035}
+              roughness={0.28}
+              clearcoat={0.75}
+            />
+          </mesh>
+        ))}
+
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.09, 0.09, 1.64, 18]} />
           <meshPhysicalMaterial

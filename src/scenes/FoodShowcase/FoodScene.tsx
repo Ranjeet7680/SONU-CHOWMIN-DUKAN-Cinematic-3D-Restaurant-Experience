@@ -12,6 +12,7 @@ import { SteamParticles } from "@/scenes/shared/SteamParticles";
 import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 import { StudioEnvironment } from "@/scenes/shared/StudioEnvironment";
 import { getFoodTextures } from "@/scenes/shared/foodTextures";
+import { SculptedFoodDome } from "@/scenes/shared/SculptedFoodDome";
 import { flameVertexShader, flameFragmentShader } from "@/shaders/flameShader";
 
 interface FoodSceneProps {
@@ -225,6 +226,7 @@ function DishAnimationRig({
               hasEgg={false}
               hasChicken={false}
               isLachha={false}
+              imagePath="/images/veg-roll.jpg"
               reducedMotion={reducedMotion}
             />
             <SteamParticles count={Math.round(22 * particleScale)} originY={0.25} spread={0.4} />
@@ -239,6 +241,7 @@ function DishAnimationRig({
               hasEgg
               hasChicken={false}
               isLachha={false}
+              imagePath="/images/egg-roll.jpg"
               reducedMotion={reducedMotion}
             />
             <IngredientExplosion intensity={0.65} includeEgg reducedMotion={reducedMotion} />
@@ -254,6 +257,11 @@ function DishAnimationRig({
               hasEgg
               hasChicken={false}
               isLachha
+              imagePath={
+                modelKind === "roll-lachha-60"
+                  ? "/images/lachha-egg-roll-60.jpg"
+                  : "/images/lachha-egg-roll.jpg"
+              }
               reducedMotion={reducedMotion}
             />
             <SteamParticles count={Math.round(24 * particleScale)} originY={0.28} spread={0.45} />
@@ -268,6 +276,7 @@ function DishAnimationRig({
               hasEgg
               hasChicken
               isLachha={false}
+              imagePath="/images/chicken-egg-roll.jpg"
               reducedMotion={reducedMotion}
             />
             <IngredientExplosion intensity={0.8} includeChicken includeEgg reducedMotion={reducedMotion} />
@@ -293,16 +302,16 @@ function DishAnimationRig({
               <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
             </mesh>
 
-            {/* Glossy red chilli-garlic glaze base */}
-            <mesh position={[0, 0.04, 0]} scale={[1, 0.25, 1]}>
-              <sphereGeometry args={[0.74, 28, 18]} />
-              <meshPhysicalMaterial
-                color="#7E0C08"
-                roughness={0.06}
-                clearcoat={1}
-                clearcoatRoughness={0.04}
-              />
-            </mesh>
+            {/* Photometric sculpted chilli-sauce & glazed chicken bed */}
+            <SculptedFoodDome
+              imagePath="/images/chicken-chilli.jpg"
+              radius={0.86}
+              height={0.28}
+              yOffset={0.07}
+              bumpScale={0.055}
+              clearcoat={0.96}
+              cropScale={0.54}
+            />
 
             {/* Organic crispy fried chicken nuggets + curved capsicum & onion rings */}
             <group ref={chilliPiecesRef}>
@@ -392,15 +401,15 @@ function DishAnimationRig({
               <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.18} />
             </mesh>
 
-            <mesh position={[0, 0.06, 0]} scale={[1, 0.28, 1]}>
-              <sphereGeometry args={[0.74, 28, 18]} />
-              <meshPhysicalMaterial
-                color="#3D1508"
-                roughness={0.06}
-                clearcoat={1}
-                clearcoatRoughness={0.04}
-              />
-            </mesh>
+            <SculptedFoodDome
+              imagePath="/images/manchurian.jpg"
+              radius={0.86}
+              height={0.28}
+              yOffset={0.07}
+              bumpScale={0.052}
+              clearcoat={0.96}
+              cropScale={0.54}
+            />
 
             {/* Organic bumpy Manchurian balls coated in glossy soy-garlic glaze */}
             <group ref={manchurianBallsRef}>

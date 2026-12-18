@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, ArrowDown, Box, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import * as THREE from "three";
 import { MENU_ITEMS } from "@/data/menu";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
 import { useInViewport } from "@/hooks/useInViewport";
@@ -161,7 +162,12 @@ export function FoodShowcase() {
                 dpr={perf.dpr}
                 frameloop="always"
                 camera={{ position: [0, 1.35, 3.3], fov: 39 }}
-                gl={{ antialias: true, powerPreference: "high-performance" }}
+                gl={{
+                  antialias: true,
+                  powerPreference: "high-performance",
+                  toneMapping: THREE.ACESFilmicToneMapping,
+                  toneMappingExposure: 1.18,
+                }}
               >
                 <FoodScene
                   modelKind={activeItem.modelKind}

@@ -37,6 +37,7 @@ import { GoldenParticles } from "@/scenes/shared/GoldenParticles";
 import { ChowminBowlModel } from "@/scenes/ChowminScene/ChowminBowlModel";
 import { EggRollAssembly } from "@/scenes/RollScene/EggRollAssembly";
 import { getFoodTextures } from "@/scenes/shared/foodTextures";
+import { SculptedFoodDome } from "@/scenes/shared/SculptedFoodDome";
 
 function createSmoothOrganicGeo(
   radius: number,
@@ -162,16 +163,16 @@ function ViewerStarterBowl({
         <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.16} />
       </mesh>
 
-      {/* Glossy dark-red / soy-garlic sauce pool */}
-      <mesh position={[0, 0.06, 0]} scale={[1, 0.26, 1]} receiveShadow>
-        <sphereGeometry args={[0.75, 40, 24]} />
-        <meshPhysicalMaterial
-          color={isChilli ? "#840C08" : "#3E1508"}
-          roughness={0.06}
-          clearcoat={1}
-          clearcoatRoughness={0.04}
-        />
-      </mesh>
+      {/* Photometric sculpted sauce & garnish relief bed inside the ceramic bowl */}
+      <SculptedFoodDome
+        imagePath={isChilli ? "/images/chicken-chilli.jpg" : "/images/manchurian.jpg"}
+        radius={0.86}
+        height={0.26}
+        yOffset={0.07}
+        bumpScale={0.055}
+        clearcoat={0.96}
+        cropScale={0.54}
+      />
 
       {/* Smooth organic glazed chicken pieces / Manchurian balls */}
       <group ref={piecesRef}>
@@ -237,6 +238,7 @@ function ViewerStarterBowl({
 
 function InteractiveDishStage({
   modelKind,
+  imagePath,
   exploded,
   hotspots,
   selectedHotspot,
@@ -244,6 +246,7 @@ function InteractiveDishStage({
   particleCount,
 }: {
   modelKind: FoodModelKind;
+  imagePath: string;
   exploded: boolean;
   hotspots: IngredientHotspot[];
   selectedHotspot: string | null;
@@ -294,6 +297,7 @@ function InteractiveDishStage({
             hasEgg={false}
             hasChicken={false}
             isLachha={false}
+            imagePath={imagePath}
           />
         );
       case "roll-egg":
@@ -304,6 +308,7 @@ function InteractiveDishStage({
             hasEgg
             hasChicken={false}
             isLachha={false}
+            imagePath={imagePath}
           />
         );
       case "roll-lachha-egg":
@@ -315,6 +320,7 @@ function InteractiveDishStage({
             hasEgg
             hasChicken={false}
             isLachha
+            imagePath={imagePath}
           />
         );
       case "roll-chicken-egg":
@@ -325,6 +331,7 @@ function InteractiveDishStage({
             hasEgg
             hasChicken
             isLachha={false}
+            imagePath={imagePath}
           />
         );
       case "starter-chicken-chilli":
@@ -479,7 +486,12 @@ export function FoodViewerModal() {
             shadows
             dpr={perf.dpr}
             camera={{ position: [0, 1.4, 3.1], fov: 38 }}
-            gl={{ antialias: true, powerPreference: "high-performance" }}
+            gl={{
+              antialias: true,
+              powerPreference: "high-performance",
+              toneMapping: THREE.ACESFilmicToneMapping,
+              toneMappingExposure: 1.18,
+            }}
           >
             <StudioEnvironment />
             <ambientLight intensity={0.55} />
@@ -495,6 +507,7 @@ export function FoodViewerModal() {
 
             <InteractiveDishStage
               modelKind={item.modelKind}
+              imagePath={item.imagePath}
               exploded={exploded}
               hotspots={item.hotspots}
               selectedHotspot={selectedHotspot}

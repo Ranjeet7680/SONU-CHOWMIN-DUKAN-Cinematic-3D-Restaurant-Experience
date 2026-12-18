@@ -5,6 +5,18 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { SteamParticles } from "@/scenes/shared/SteamParticles";
 import { getFoodTextures } from "@/scenes/shared/foodTextures";
+import { SculptedFoodDome } from "@/scenes/shared/SculptedFoodDome";
+
+const VARIANT_IMAGE: Record<
+  NonNullable<ChowminBowlModelProps["variant"]>,
+  string
+> = {
+  veg: "/images/veg-chowmin.jpg",
+  egg: "/images/egg-chowmin.jpg",
+  chicken: "/images/chicken-chowmin.jpg",
+  "special-veg": "/images/special-veg-chowmin.jpg",
+  "special-non-veg": "/images/special-non-veg-chowmin.jpg",
+};
 
 interface ChowminBowlModelProps {
   variant?: "veg" | "egg" | "chicken" | "special-veg" | "special-non-veg";
@@ -211,18 +223,16 @@ export function ChowminBowlModel({
         <meshStandardMaterial color="#D4AF37" metalness={0.94} roughness={0.16} />
       </mesh>
 
-      {/* Deep textured noodle base mound */}
-      <mesh position={[0, 0.05, 0]} scale={[1, 0.42, 1]} receiveShadow>
-        <sphereGeometry args={[0.78, 32, 24]} />
-        <meshPhysicalMaterial
-          color="#9E6C24"
-          map={noodleTex?.map}
-          bumpMap={noodleTex?.bumpMap}
-          bumpScale={0.02}
-          roughness={0.32}
-          clearcoat={0.5}
-        />
-      </mesh>
+      {/* Photometric sculpted 3D food bed mapped with real dish photography & oil relief */}
+      <SculptedFoodDome
+        imagePath={VARIANT_IMAGE[variant]}
+        radius={0.89}
+        height={0.3}
+        yOffset={0.07}
+        bumpScale={0.052}
+        clearcoat={0.85}
+        cropScale={0.56}
+      />
 
       {/* Individual curly stir-fried noodles */}
       <group position={[0, explodeFactor * 0.22, 0]}>
