@@ -8,6 +8,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
 import { MENU_ITEMS } from "@/data/menu";
 import { useDevicePerformance } from "@/hooks/useDevicePerformance";
+import { useAIStore } from "@/store/aiStore";
 import { FoodScene } from "@/scenes/FoodShowcase/FoodScene";
 import { CinematicTypography } from "@/components/FoodShowcase/CinematicTypography";
 import { ProductNavigator } from "@/components/FoodShowcase/ProductNavigator";
@@ -23,6 +24,16 @@ export function FoodShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [transitionState, setTransitionState] = useState<"idle" | "switching">("idle");
   const [inView, setInView] = useState(false);
+  const pending3DCommand = useAIStore((s) => s.pending3DCommand);
+
+  useEffect(() => {
+    if (!pending3DCommand) return;
+    if (pending3DCommand.type === "next_dish") {
+      setActiveIndex((i) => Math.min(MENU_ITEMS.length - 1, i + 1));
+    } else if (pending3DCommand.type === "prev_dish") {
+      setActiveIndex((i) => Math.max(0, i - 1));
+    }
+  }, [pending3DCommand]);
 
   const switchToDish = (nextIdx: number) => {
     const clamped = Math.max(0, Math.min(MENU_ITEMS.length - 1, nextIdx));

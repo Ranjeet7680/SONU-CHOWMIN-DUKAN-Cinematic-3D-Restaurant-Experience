@@ -59,10 +59,21 @@ npm run dev
 ```bash
 node scripts/verify-assets.mjs
 node scripts/test-logic.mts
+node scripts/test-ai.mts
 npm run typecheck
 npm run build
 npm run start
 ```
+
+---
+
+## Sonu AI Assistant & Backend Setup
+
+Sonu AI ships with a transparent **Demo Mode (Local Engine)** grounded in `src/data/menu.ts` when `AI_API_KEY` is unset, and supports live OpenAI-compatible text + Realtime WebRTC sessions when server credentials are provided:
+
+1. Copy `.env.example` to `.env.local` and configure `AI_PROVIDER`, `AI_API_KEY`, `AI_TEXT_MODEL`, `AI_REALTIME_MODEL`, and `AI_VOICE`.
+2. Never expose `AI_API_KEY` to client components; `/api/ai/chat` and `/api/ai/realtime-session` enforce server-side execution, rate limiting, and Zod validation.
+3. Optional PostgreSQL schema for persistent AI conversation & preferences is available at `db/schema.sql`.
 
 ### Regenerating 3D `.glb` Models
 

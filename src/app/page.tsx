@@ -21,6 +21,7 @@ import { FoodViewerModal } from "@/components/FoodViewer/FoodViewerModal";
 import { MicroInteractions } from "@/components/MicroInteractions";
 import { MagneticCursor } from "@/components/MagneticCursor";
 import { AnimatedToast } from "@/components/AnimatedToast";
+import { SonuAssistant } from "@/components/ai/SonuAssistant";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -81,6 +82,7 @@ export default function HomePage() {
       <MobileCheckoutBar />
       <WhatsAppCheckoutModal />
       <FoodViewerModal />
+      <SonuAssistant />
     </div>
   );
 }
